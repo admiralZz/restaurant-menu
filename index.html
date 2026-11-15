@@ -193,16 +193,109 @@
     background: var(--surface); color: var(--ink); overflow: hidden;
   }
   dialog::backdrop { background: rgba(10, 5, 4, .7); }
-  dialog img { width: 100%; aspect-ratio: 1; object-fit: cover; }
-  dialog .t { padding: 14px 16px 16px; display: flex; gap: 12px; align-items: flex-start; }
-  dialog .t > div { flex: 1; }
-  dialog .nm { font-weight: 800; font-size: 18px; line-height: 1.25; }
-  dialog .orig { color: var(--muted); font-size: 14px; margin-top: 2px; }
-  dialog .pr { color: var(--brand); font-weight: 800; font-size: 20px; }
-  dialog .x {
+  #viewer img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  #viewer .t { padding: 14px 16px 16px; display: flex; gap: 12px; align-items: flex-start; }
+  #viewer .t > div:first-child { flex: 1; }
+  #viewer .nm { font-weight: 800; font-size: 18px; line-height: 1.25; }
+  #viewer .orig { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  #viewer .pr { color: var(--brand); font-weight: 800; font-size: 20px; }
+  #viewer .x {
     position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%;
     border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 20px; line-height: 1; cursor: pointer;
   }
+
+  /* ---------- Ordering ---------- */
+  [hidden] { display: none !important; }
+  /* Table pill in the header: native <select> on top, like the language pill */
+  .tbl {
+    position: relative; display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
+    background: var(--gold); color: var(--gold-ink); border-radius: 999px;
+    padding: 4px 10px; font-weight: 800; font-size: 13px; line-height: 1.2; white-space: nowrap;
+  }
+  .tbl svg { width: 11px; height: 11px; flex: none; }
+  .tbl select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; border: 0; appearance: none; }
+  .tbl:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .buy { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+  .add {
+    border: 1.5px solid var(--brand); color: var(--brand); background: transparent; border-radius: 999px;
+    padding: 5px 12px; font-weight: 800; font-size: 13px; line-height: 1.2; cursor: pointer; white-space: nowrap;
+  }
+  .add:active { background: var(--brand); color: var(--brand-ink); }
+  .qty { display: inline-flex; align-items: center; background: var(--brand); color: var(--brand-ink); border-radius: 999px; }
+  .qty button { border: 0; background: transparent; color: inherit; width: 34px; height: 30px; font-size: 19px; font-weight: 800; line-height: 1; cursor: pointer; padding: 0; }
+  .qty span { min-width: 16px; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  .dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; pointer-events: none;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .dock .wrap { display: flex; gap: 8px; }
+  .dock button {
+    pointer-events: auto; border: 0; border-radius: 16px; padding: 14px 16px; font-weight: 800; font-size: 16px;
+    cursor: pointer; box-shadow: 0 6px 20px rgba(60, 20, 10, .25); display: flex; align-items: center; gap: 8px;
+  }
+  .dock .cartbtn { flex: 1; justify-content: space-between; background: var(--brand); color: var(--brand-ink); }
+  .dock .mybtn { flex: none; background: var(--ink); color: var(--bg); }
+  .dock .mybtn.solo { flex: 1; justify-content: center; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--muted); }
+  .dot.new { background: var(--gold); } .dot.confirmed { background: #f07c1e; } .dot.ready { background: #1fa855; } .dot.rejected { background: var(--muted); }
+  body.docked footer { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+
+  dialog.sheet {
+    width: 100%; max-width: 640px; max-height: 92vh; max-height: 92dvh;
+    margin: auto auto 0; border-radius: 20px 20px 0 0;
+  }
+  dialog.sheet[open] { display: flex; flex-direction: column; }
+  .sheet header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  .sheet header h2 { flex: 1; margin: 0; font: 400 26px/1.2 var(--script); color: var(--brand); }
+  :lang(zh) .sheet header h2, :lang(ja) .sheet header h2 { font-family: var(--sans); font-weight: 800; }
+  .sheet .close { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--chip); font-size: 17px; cursor: pointer; flex: none; }
+  .sheet .body { overflow: auto; padding: 4px 16px 16px; flex: 1; overscroll-behavior: contain; }
+  .sheet .foot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+  .big {
+    width: 100%; border: 0; border-radius: 14px; padding: 14px; background: var(--brand); color: var(--brand-ink);
+    font-weight: 800; font-size: 17px; cursor: pointer;
+  }
+  .big:disabled { opacity: .55; cursor: default; }
+  .linkbtn { display: block; margin: 10px auto 0; border: 0; background: none; color: var(--muted); font-size: 14px; text-decoration: underline; cursor: pointer; }
+  .err { color: #d0343c; font-weight: 700; font-size: 14px; margin: 0 0 8px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 12px 0 0; text-align: center; }
+  .empty { color: var(--muted); text-align: center; padding: 30px 0; margin: 0; }
+
+  .tblrow { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 800; }
+  .tblrow span { flex: 1; }
+  .tblrow select, .sheet input, .sheet textarea {
+    font: inherit; font-size: 16px; color: var(--ink); background: var(--bg);
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px;
+  }
+  .tblrow select { min-width: 96px; font-weight: 800; }
+  .tblrow.need select { border-color: #d0343c; }
+  .sheet input, .sheet textarea { width: 100%; }
+  .sheet textarea { resize: vertical; margin-top: 12px; }
+  .line { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .line .row { display: flex; gap: 10px; align-items: center; }
+  .line .row + .row { margin-top: 8px; }
+  .line .nm { flex: 1; min-width: 0; font-weight: 700; line-height: 1.25; }
+  .line .orig { color: var(--muted); font-size: 13px; font-weight: 400; }
+  .line input { flex: 1; min-width: 0; }
+  .line .sum { flex: none; font-weight: 800; color: var(--brand); font-variant-numeric: tabular-nums; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; font-weight: 800; font-size: 18px; }
+  .total b { color: var(--brand); font-variant-numeric: tabular-nums; }
+
+  .ord { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+  .ord .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .ord .time { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ord .st { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; }
+  .ord ul { margin: 8px 0; padding: 0; list-style: none; }
+  .ord li { padding: 2px 0; }
+  .ord li i, .ord .onote { color: var(--muted); }
+  .ord .onote { margin: 0 0 8px; font-size: 14px; }
+  .ord .foot-row { color: var(--muted); font-size: 14px; }
+  .ord .foot-row b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .ord.rejected { opacity: .6; }
+  .ord.rejected .foot-row b { text-decoration: line-through; }
+  .ord.ready { border-color: #1fa855; box-shadow: 0 0 0 1px #1fa855 inset; }
 </style>
 </head>
 <body>
@@ -213,6 +306,11 @@
     <div class="brand">
       <h1>Kedai Putri</h1>
       <p data-t="tagline"></p>
+      <label class="tbl" id="tblPill" hidden>
+        <span id="tblText"></span>
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <select id="tblSel" aria-label="Meja / Table"></select>
+      </label>
     </div>
     <label class="lang">
       <span class="flag" id="langFlag"></span><span id="langCode"></span>
@@ -248,10 +346,32 @@
 <dialog id="viewer">
   <button class="x" aria-label="Close">✕</button>
   <img alt="">
-  <div class="t"><div><div class="nm"></div><div class="orig"></div></div><div class="pr"></div></div>
+  <div class="t"><div><div class="nm"></div><div class="orig"></div></div><div class="buy"><div class="pr"></div><span class="vctl"></span></div></div>
+</dialog>
+
+<div class="dock" id="dock" hidden>
+  <div class="wrap">
+    <button class="mybtn" id="myBtn" hidden></button>
+    <button class="cartbtn" id="cartBtn" hidden></button>
+  </div>
+</div>
+
+<dialog class="sheet" id="cartDlg">
+  <header><h2 data-t="cart"></h2><button class="close" data-close aria-label="Close">✕</button></header>
+  <div class="body" id="cartBody"></div>
+  <div class="foot"><p class="err" id="cartErr" hidden></p><button class="big" id="sendBtn"></button></div>
+</dialog>
+
+<dialog class="sheet" id="ordersDlg">
+  <header><h2 data-t="myOrder"></h2><button class="close" data-close aria-label="Close">✕</button></header>
+  <div class="body" id="ordersBody"></div>
+  <div class="foot"><button class="big" id="moreBtn" data-t="addMore"></button><button class="linkbtn" id="resetBtn" data-t="startOver"></button></div>
 </dialog>
 
 <script src="menu.js"></script>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="common.js"></script>
 <script>
 (function () {
   const UI = {
@@ -263,6 +383,30 @@
     best:      { id: 'Best Seller', en: 'Best Seller', ru: 'Хит', zh: '招牌', ja: '一番人気' },
     fav:       { id: 'Favorit', en: 'Favorite', ru: 'Выбор гостей', zh: '人气', ja: 'おすすめ' },
     contacts:  { id: 'Kontak', en: 'Contacts', ru: 'Контакты', zh: '联系方式', ja: '連絡先' },
+    // ---- заказ ----
+    add:       { id: 'Tambah', en: 'Add', ru: 'Добавить', zh: '加入', ja: '追加' },
+    cart:      { id: 'Keranjang', en: 'Cart', ru: 'Корзина', zh: '购物车', ja: 'カート' },
+    order:     { id: 'Pesan', en: 'Order', ru: 'Заказать', zh: '下单', ja: '注文する' },
+    sending:   { id: 'Mengirim…', en: 'Sending…', ru: 'Отправляем…', zh: '发送中…', ja: '送信中…' },
+    table:     { id: 'Meja', en: 'Table', ru: 'Стол', zh: '桌号', ja: 'テーブル' },
+    change:    { id: 'ganti', en: 'change', ru: 'сменить', zh: '更换', ja: '変更' },
+    chooseTable: { id: 'Pilih nomor meja', en: 'Choose your table number', ru: 'Выберите номер стола', zh: '请选择桌号', ja: 'テーブル番号を選んでください' },
+    dishNote:  { id: 'Catatan, mis. tidak pedas', en: 'Note, e.g. not spicy', ru: 'Примечание, например «без острого»', zh: '备注，如：不要辣', ja: 'メモ（例：辛さ控えめ）' },
+    orderNote: { id: 'Catatan untuk seluruh pesanan', en: 'Note for the whole order', ru: 'Примечание ко всему заказу', zh: '整单备注', ja: '注文全体へのメモ' },
+    total:     { id: 'Total', en: 'Total', ru: 'Итого', zh: '合计', ja: '合計' },
+    emptyCart: { id: 'Keranjang masih kosong', en: 'Your cart is empty', ru: 'Корзина пуста', zh: '购物车是空的', ja: 'カートは空です' },
+    waiterHint:{ id: 'Pelayan akan datang ke meja Anda untuk mengonfirmasi pesanan', en: 'A waiter will come to your table to confirm the order', ru: 'Официант подойдёт к столу и подтвердит заказ', zh: '服务员会到您桌前确认订单', ja: 'スタッフがテーブルに伺い、注文を確認します' },
+    sendError: { id: 'Gagal mengirim. Periksa internet dan coba lagi.', en: 'Couldn’t send. Check your connection and try again.', ru: 'Не удалось отправить. Проверьте интернет и попробуйте ещё раз.', zh: '发送失败，请检查网络后重试。', ja: '送信できませんでした。通信状況を確認して、もう一度お試しください。' },
+    myOrder:   { id: 'Pesanan saya', en: 'My order', ru: 'Мой заказ', zh: '我的订单', ja: '注文状況' },
+    noOrders:  { id: 'Belum ada pesanan', en: 'No orders yet', ru: 'Заказов пока нет', zh: '暂无订单', ja: 'まだ注文はありません' },
+    st_new:       { id: 'Menunggu pelayan', en: 'Waiting for the waiter', ru: 'Ждёт официанта', zh: '等待服务员确认', ja: 'スタッフ確認待ち' },
+    st_confirmed: { id: 'Sedang dimasak', en: 'Being prepared', ru: 'Готовится', zh: '制作中', ja: '調理中' },
+    st_ready:     { id: 'Siap', en: 'Ready', ru: 'Готово', zh: '已做好', ja: '完成' },
+    st_rejected:  { id: 'Ditolak', en: 'Declined', ru: 'Отклонён', zh: '已拒绝', ja: 'お受けできませんでした' },
+    confirmedSum: { id: 'Total yang dikonfirmasi', en: 'Confirmed total', ru: 'Сумма подтверждённых', zh: '已确认金额', ja: '確定済みの合計' },
+    addMore:   { id: 'Pesan lagi', en: 'Order more', ru: 'Дозаказать', zh: '继续点餐', ja: '追加で注文する' },
+    startOver: { id: 'Mulai dari awal', en: 'Start over', ru: 'Начать заново', zh: '重新开始', ja: '最初からやり直す' },
+    startOverQ:{ id: 'Mulai sesi baru? Daftar pesanan di ponsel ini akan dihapus (pesanan yang sudah dikirim tetap berlaku).', en: 'Start a new session? The order list on this phone will be cleared (orders already sent still stand).', ru: 'Начать заново? Список заказов на этом телефоне очистится (уже отправленные заказы остаются в силе).', zh: '要重新开始吗？本手机上的订单列表将被清空（已提交的订单仍然有效）。', ja: '最初からやり直しますか？このスマートフォンの注文一覧は消去されます（送信済みの注文は有効です）。' },
   };
   // Порядок = порядок в выпадающем списке. Новый язык: добавить сюда + поле в menu.js и UI.
   const LANG_INFO = {
@@ -333,7 +477,7 @@
         html += `<div class="item">
           ${ph}
           <div class="txt"><div class="nm">${esc(nb.main)}</div>${nb.orig}${desc}${tag}</div>
-          <div class="pr">${price(it.p)}</div>
+          <div class="buy"><div class="pr">${price(it.p)}</div>${ordering ? ctl(it.id) : ''}</div>
         </div>`;
       });
       html += '</div></section>';
@@ -341,6 +485,7 @@
     $('#chips').innerHTML = chips;
     $('#menu').innerHTML = html;
     observe();
+    if (ordering) renderOrdering();
   }
 
   // Highlight the chip of the section currently on screen
@@ -425,9 +570,288 @@
     dlg.querySelector('.nm').textContent = nb.main;
     dlg.querySelector('.orig').textContent = lang !== 'id' ? it.n.id : '';
     dlg.querySelector('.pr').innerHTML = price(it.p);
+    dlg.querySelector('.vctl').innerHTML = ordering ? ctl(it.id) : '';
     dlg.showModal();
   });
   dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('.x')) dlg.close(); });
+
+  // =====================================================================
+  // Заказ с телефона (docs/orders.md). Если Supabase недоступен или заказы
+  // выключены в config.js — меню работает как раньше, без кнопок заказа.
+  // =====================================================================
+  const A = window.APP;
+  const sb = A ? A.client(null) : null;
+  const ordering = !!sb;
+  const C = ordering ? A.C : null;
+  const TTL = ordering ? C.sessionTtlHours * 3600e3 : 0;
+  const MAX_QTY = 20, MAX_LINES = 30; // в БД: не больше 30 позиций в заказе
+  const fresh = (x) => x && typeof x.ts === 'number' && Date.now() - x.ts < TTL;
+
+  // ---- состояние: стол, сессия, корзина (всё в localStorage) ----
+  let table = null, cart = null, orders = [];
+
+  function loadState() {
+    const t = A.store.get('kp-table');
+    table = fresh(t) && t.n >= 1 && t.n <= C.tableCount ? t.n : null;
+    // ?t=5 из QR на столе
+    const u = new URL(location.href);
+    const q = parseInt(u.searchParams.get('t'), 10);
+    if (q >= 1 && q <= C.tableCount) setTable(q);
+    if (u.searchParams.has('t')) { u.searchParams.delete('t'); history.replaceState(null, '', u); }
+
+    const c = A.store.get('kp-cart');
+    cart = fresh(c) && Array.isArray(c.items) ? c : newCart();
+    cart.items = cart.items.filter((l) => A.DISH[l.dish] && l.qty > 0); // блюдо могли убрать из меню
+  }
+  function setTable(n) { table = n; A.store.set('kp-table', { n, ts: Date.now() }); }
+  // UUID заказа рождается вместе с корзиной: повторная отправка шлёт тот же id
+  function newCart() { return { id: A.uuid(), items: [], note: '', ts: Date.now() }; }
+  function saveCart() { cart.ts = Date.now(); A.store.set('kp-cart', cart); }
+
+  function getSession(create) {
+    let s = A.store.get('kp-session');
+    if (!fresh(s)) { s = null; A.store.del('kp-session'); }
+    if (!s && create) { s = { id: A.uuid(), ts: Date.now() }; A.store.set('kp-session', s); }
+    return s;
+  }
+  function touchSession() { const s = getSession(false); if (s) { s.ts = Date.now(); A.store.set('kp-session', s); } }
+
+  const qtyOf = (id) => { const l = cart.items.find((x) => x.dish === id); return l ? l.qty : 0; };
+  const cartCount = () => cart.items.reduce((s, l) => s + l.qty, 0);
+  const cartSum = () => A.orderSum({ items: cart.items });
+  const dname = (id) => { const d = A.DISH[id]; return d ? (d.n[lang] || d.n.id) : id; };
+
+  // «Добавить» → «− 2 +»
+  function ctl(id) {
+    const q = qtyOf(id);
+    if (!q) return `<button class="add" data-ctl="${id}" data-inc="${id}">${esc(UI.add[lang])}</button>`;
+    return `<span class="qty" data-ctl="${id}"><button data-dec="${id}" aria-label="−">−</button><span>${q}</span><button data-inc="${id}" aria-label="+">+</button></span>`;
+  }
+  function changeQty(id, d) {
+    let l = cart.items.find((x) => x.dish === id);
+    if (!l) {
+      if (d < 0 || cart.items.length >= MAX_LINES) return;
+      l = { dish: id, qty: 0, note: '' };
+      cart.items.push(l);
+    }
+    l.qty = Math.max(0, Math.min(MAX_QTY, l.qty + d));
+    if (!l.qty) cart.items = cart.items.filter((x) => x !== l);
+    saveCart();
+    document.querySelectorAll(`[data-ctl="${id}"]`).forEach((el) => { el.outerHTML = ctl(id); });
+    renderDock();
+    if ($('#cartDlg').open) renderCart();
+  }
+
+  // ---- шапка: «Стол 5 · сменить» ----
+  function renderTable() {
+    $('#tblPill').hidden = !table;
+    if (table) {
+      $('#tblText').textContent = `${UI.table[lang]} ${table} · ${UI.change[lang]}`;
+      $('#tblSel').value = String(table);
+    }
+  }
+  const tableOptions = (withEmpty) =>
+    (withEmpty ? '<option value="">—</option>' : '') +
+    Array.from({ length: C.tableCount }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+
+  // ---- плавающая панель внизу ----
+  function renderDock() {
+    const n = cartCount();
+    const cb = $('#cartBtn'), mb = $('#myBtn');
+    cb.hidden = !n;
+    if (n) cb.innerHTML = `<span>${esc(UI.cart[lang])} · ${n}</span><span>${A.rp(cartSum())}</span>`;
+    const last = orders[orders.length - 1];
+    mb.hidden = !last;
+    if (last) mb.innerHTML = `<span class="dot ${last.status}"></span><span>${esc(n ? UI.myOrder[lang] : UI.myOrder[lang] + ' · ' + UI['st_' + last.status][lang])}</span>`;
+    mb.classList.toggle('solo', !n);
+    const show = !!n || !!last;
+    $('#dock').hidden = !show;
+    document.body.classList.toggle('docked', show);
+  }
+
+  // ---- корзина ----
+  function renderCart() {
+    const body = $('#cartBody');
+    const top = body.scrollTop;
+    $('#cartErr').hidden = true;
+    const btn = $('#sendBtn');
+    if (!cart.items.length) {
+      body.innerHTML = `<p class="empty">${esc(UI.emptyCart[lang])}</p>`;
+      btn.disabled = true; btn.textContent = UI.order[lang];
+      return;
+    }
+    let h = `<label class="tblrow${table ? '' : ' need'}"><span>${esc(UI.table[lang])}</span><select id="cartTbl">${tableOptions(!table)}</select></label>`;
+    cart.items.forEach((l, i) => {
+      const d = A.DISH[l.dish];
+      const orig = lang !== 'id' ? `<div class="orig">${esc(d.n.id)}</div>` : '';
+      h += `<div class="line">
+        <div class="row"><div class="nm">${esc(dname(l.dish))}${orig}</div>${ctl(l.dish)}</div>
+        <div class="row"><input data-note="${i}" maxlength="100" placeholder="${esc(UI.dishNote[lang])}" value="${esc(l.note || '')}"><div class="sum">${A.rp(d.p * l.qty)}</div></div>
+      </div>`;
+    });
+    h += `<textarea id="cartNote" rows="2" maxlength="300" placeholder="${esc(UI.orderNote[lang])}">${esc(cart.note || '')}</textarea>`;
+    h += `<div class="total"><span>${esc(UI.total[lang])}</span><b>${A.rp(cartSum())}</b></div>`;
+    h += `<p class="hint">${esc(UI.waiterHint[lang])}</p>`;
+    body.innerHTML = h;
+    if (table) $('#cartTbl').value = String(table);
+    body.scrollTop = top;
+    if (!sending) { btn.disabled = false; btn.textContent = UI.order[lang]; }
+  }
+
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.dataset && t.dataset.note != null) { const l = cart.items[+t.dataset.note]; if (l) { l.note = t.value; saveCart(); } }
+    else if (t.id === 'cartNote') { cart.note = t.value; saveCart(); }
+  });
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.id === 'cartTbl' && t.value) { setTable(+t.value); renderTable(); renderCart(); }
+    if (t.id === 'tblSel' && t.value) { setTable(+t.value); renderTable(); if ($('#cartDlg').open) renderCart(); }
+  });
+
+  // ---- отправка ----
+  let sending = false;
+  function timeoutSignal(ms) {
+    if (window.AbortSignal && AbortSignal.timeout) return AbortSignal.timeout(ms);
+    const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal;
+  }
+  async function send() {
+    if (sending || !cart.items.length) return;
+    const err = $('#cartErr'), btn = $('#sendBtn');
+    if (!table) {
+      err.textContent = UI.chooseTable[lang]; err.hidden = false;
+      const s = $('#cartTbl'); if (s) s.focus();
+      return;
+    }
+    sending = true; btn.disabled = true; btn.textContent = UI.sending[lang]; err.hidden = true;
+    const s = getSession(true);
+    const row = {
+      id: cart.id,
+      session_id: s.id,
+      table_no: table,
+      items: cart.items.map((l) => {
+        const x = { dish: l.dish, qty: l.qty };
+        const note = (l.note || '').trim();
+        if (note) x.note = note.slice(0, 100);
+        return x;
+      }),
+      note: (cart.note || '').trim().slice(0, 300) || null,
+      lang,
+    };
+    let ok = false;
+    try {
+      // без .select(): читать таблицу anon не может, и так и должно быть
+      const { error } = await sb.from('orders').insert(row).abortSignal(timeoutSignal(15000));
+      ok = !error || error.code === '23505'; // 23505 — такой id уже есть: прошлая попытка дошла
+      if (error && !ok) console.warn('order insert:', error);
+    } catch (e) { console.warn('order insert:', e); }
+    if (!ok) {
+      // ответ мог потеряться по дороге — проверяем, не дошёл ли заказ
+      try {
+        const { data } = await sb.rpc('my_orders', { p_session: s.id }).abortSignal(timeoutSignal(10000));
+        ok = Array.isArray(data) && data.some((o) => o.id === row.id);
+      } catch (e) {}
+    }
+    sending = false;
+    if (!ok) {
+      btn.disabled = false; btn.textContent = UI.order[lang];
+      err.textContent = UI.sendError[lang]; err.hidden = false;
+      return;
+    }
+    touchSession(); setTable(table);
+    cart = newCart(); saveCart();
+    document.querySelectorAll('[data-ctl]').forEach((el) => { el.outerHTML = ctl(el.dataset.ctl); });
+    $('#cartDlg').close();
+    openOrders();
+  }
+
+  // ---- «Мой заказ»: опрос my_orders, пока есть незавершённые ----
+  let pollTimer = null, polling = false;
+  async function poll() {
+    clearTimeout(pollTimer);
+    const s = getSession(false);
+    if (!s) { orders = []; renderDock(); return; }
+    if (!polling && document.visibilityState === 'visible') {
+      polling = true;
+      try {
+        const { data, error } = await sb.rpc('my_orders', { p_session: s.id }).abortSignal(timeoutSignal(10000));
+        if (!error && Array.isArray(data)) {
+          const wasReady = new Set(orders.filter((o) => o.status === 'ready').map((o) => o.id));
+          if (orders.length && data.some((o) => o.status === 'ready' && !wasReady.has(o.id)) && navigator.vibrate) {
+            try { navigator.vibrate([200, 100, 200]); } catch (e) {}
+          }
+          orders = data;
+          renderDock();
+          if ($('#ordersDlg').open) renderOrders();
+        }
+      } catch (e) {}
+      polling = false;
+    }
+    const active = orders.some((o) => o.status === 'new' || o.status === 'confirmed');
+    if (active || $('#ordersDlg').open) pollTimer = setTimeout(poll, 12000);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') poll(); });
+
+  function renderOrders() {
+    const body = $('#ordersBody');
+    if (!orders.length) { body.innerHTML = `<p class="empty">${esc(UI.noOrders[lang])}</p>`; return; }
+    let h = '';
+    if (orders.some((o) => o.status === 'new')) h += `<p class="hint">${esc(UI.waiterHint[lang])}</p>`;
+    orders.slice().reverse().forEach((o) => {
+      const items = (o.items || []).map((i) =>
+        `<li>${i.qty} × ${esc(dname(i.dish))}${i.note ? ` <i>— ${esc(i.note)}</i>` : ''}</li>`).join('');
+      h += `<div class="ord ${o.status}">
+        <div class="row"><span class="time">${A.hhmm(o.created_at)}</span><span class="st"><span class="dot ${o.status}"></span>${esc(UI['st_' + o.status][lang])}</span></div>
+        <ul>${items}</ul>
+        ${o.note ? `<p class="onote">${esc(o.note)}</p>` : ''}
+        <div class="row foot-row"><span>${esc(UI.table[lang])} ${o.table_no}</span><b>${A.rp(A.orderSum(o))}</b></div>
+      </div>`;
+    });
+    const sum = orders.filter((o) => o.status === 'confirmed' || o.status === 'ready').reduce((s, o) => s + A.orderSum(o), 0);
+    h += `<div class="total"><span>${esc(UI.confirmedSum[lang])}</span><b>${A.rp(sum)}</b></div>`;
+    body.innerHTML = h;
+  }
+  function openOrders() {
+    renderOrders();
+    if (!$('#ordersDlg').open) $('#ordersDlg').showModal();
+    poll();
+  }
+
+  function renderOrdering() {
+    renderTable();
+    renderDock();
+    if ($('#cartDlg').open) renderCart();
+    if ($('#ordersDlg').open) renderOrders();
+  }
+
+  if (ordering) {
+    loadState();
+    $('#tblSel').innerHTML = tableOptions(false);
+
+    document.addEventListener('click', (e) => {
+      const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
+      if (inc) changeQty(inc.dataset.inc, +1);
+      else if (dec) changeQty(dec.dataset.dec, -1);
+    });
+    $('#cartBtn').addEventListener('click', () => { renderCart(); $('#cartDlg').showModal(); });
+    $('#myBtn').addEventListener('click', openOrders);
+    $('#sendBtn').addEventListener('click', send);
+    $('#moreBtn').addEventListener('click', () => { $('#ordersDlg').close(); });
+    $('#resetBtn').addEventListener('click', () => {
+      if (!confirm(UI.startOverQ[lang])) return;
+      A.store.del('kp-session');
+      cart = newCart(); saveCart();
+      orders = [];
+      document.querySelectorAll('[data-ctl]').forEach((el) => { el.outerHTML = ctl(el.dataset.ctl); });
+      $('#ordersDlg').close();
+      renderDock();
+    });
+    document.querySelectorAll('dialog.sheet').forEach((d) => {
+      d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+    });
+    A.devBadge();
+    poll();
+  }
 
   render();
 })();

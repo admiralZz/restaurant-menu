@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kedai Putri · Pelayan</title>
+<meta name="theme-color" content="#a81d26">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pelayan">
+<link rel="icon" href="img/logo.png">
+<link rel="apple-touch-icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbf5ec; --surface: #ffffff; --ink: #2b1a16; --muted: #85716a; --line: #eadfd3;
+    --brand: #a81d26; --brand-ink: #ffffff; --gold: #f2b01e; --gold-ink: #3a2500; --chip: #f3e8db;
+    --ok: #1a8f4a; --ok-bg: #e4f6ea; --warn: #d0343c; --warn-bg: #fde8e8;
+    --shadow: 0 1px 2px rgba(60, 20, 10, .06), 0 4px 14px rgba(60, 20, 10, .06);
+    --sans: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16100e; --surface: #221917; --ink: #f5ebe5; --muted: #b29f97; --line: #3a2c28;
+      --brand: #d8414a; --chip: #2e2320; --ok: #39c072; --ok-bg: #16301f; --warn: #ff6b72; --warn-bg: #3a1a1c;
+      --shadow: 0 1px 2px rgba(0,0,0,.3); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #16100e; --surface: #221917; --ink: #f5ebe5; --muted: #b29f97; --line: #3a2c28;
+    --brand: #d8414a; --chip: #2e2320; --ok: #39c072; --ok-bg: #16301f; --warn: #ff6b72; --warn-bg: #3a1a1c;
+    --shadow: 0 1px 2px rgba(0,0,0,.3); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; }
+  button, select, input { font: inherit; color: inherit; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+
+  .top { position: sticky; top: 0; z-index: 10; background: var(--brand); color: var(--brand-ink); padding-top: env(safe-area-inset-top); }
+  .top .wrap { display: flex; align-items: center; gap: 10px; min-height: 54px; }
+  .top b { flex: 1; font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conn { width: 10px; height: 10px; border-radius: 50%; background: #ffb4b4; flex: none; box-shadow: 0 0 0 2px rgba(255,255,255,.4); }
+  .conn.on { background: #6ee09b; }
+  .top select, .top button {
+    background: rgba(255,255,255,.16); border: 1.5px solid rgba(255,255,255,.45); color: #fff;
+    border-radius: 999px; padding: 5px 10px; font-weight: 800; font-size: 14px; cursor: pointer;
+  }
+  .top select option { color: #000; }
+
+  .banner {
+    display: block; width: 100%; border: 0; background: var(--gold); color: var(--gold-ink);
+    font-weight: 800; padding: 12px 16px; cursor: pointer; text-align: center;
+  }
+
+  #login { max-width: 360px; margin: 40px auto; padding: 24px; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); }
+  #login h1 { margin: 0 0 16px; font-size: 22px; }
+  #login label { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 4px; }
+  #login input { width: 100%; font-size: 16px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); }
+  #login button { margin-top: 18px; width: 100%; border: 0; border-radius: 12px; padding: 12px; background: var(--brand); color: var(--brand-ink); font-weight: 800; font-size: 17px; cursor: pointer; }
+  #login button:disabled { opacity: .6; }
+  .err { color: var(--warn); font-weight: 700; font-size: 14px; margin: 10px 0 0; min-height: 1em; }
+
+  main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+  h2 { font-size: 19px; font-weight: 800; margin: 24px 0 10px; display: flex; align-items: center; gap: 8px; }
+  h2 .count { background: var(--brand); color: var(--brand-ink); border-radius: 999px; font-size: 14px; padding: 2px 9px; }
+  .empty { color: var(--muted); margin: 0; padding: 14px; text-align: center; background: var(--surface); border-radius: 14px; }
+
+  .card { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 12px; border: 2px solid transparent; }
+  .card.new { border-color: var(--gold); }
+  .card.ready { border-color: var(--ok); background: var(--ok-bg); }
+  .card .head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .card .tno { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .card .tno select { font-size: 20px; font-weight: 800; padding: 2px 6px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .card .tno select.changed { border-color: var(--brand); background: var(--warn-bg); }
+  .card .meta { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .card .sp { flex: 1; }
+  .tag { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; border-radius: 6px; padding: 4px 7px; background: var(--chip); }
+  .tag.rep { background: var(--gold); color: var(--gold-ink); }
+  .tag.lang { background: var(--chip); color: var(--muted); }
+  .items { list-style: none; padding: 0; margin: 10px 0; }
+  .items li { padding: 5px 0; border-top: 1px dashed var(--line); display: flex; gap: 8px; }
+  .items li:first-child { border-top: 0; }
+  .items .q { font-weight: 800; min-width: 2.2em; font-variant-numeric: tabular-nums; }
+  .items .nm { flex: 1; font-weight: 700; }
+  .items .tr { display: block; color: var(--muted); font-weight: 400; font-size: 14px; }
+  .items .note { display: block; color: var(--brand); font-weight: 700; font-size: 15px; }
+  .items .pr { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .items li.bad { background: var(--warn-bg); border-radius: 8px; padding: 5px 6px; }
+  .items li.bad .q, .items li.bad .flag { color: var(--warn); }
+  .flag { font-size: 13px; font-weight: 800; }
+  .onote { background: var(--chip); border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; font-weight: 700; overflow-wrap: anywhere; }
+  .sumrow { display: flex; justify-content: space-between; font-weight: 800; font-size: 17px; }
+  .sumrow b { font-variant-numeric: tabular-nums; }
+  .act { display: flex; gap: 10px; margin-top: 12px; }
+  .act button { flex: 1; border: 0; border-radius: 12px; padding: 14px; font-weight: 800; font-size: 17px; cursor: pointer; }
+  .act .yes { background: var(--ok); color: #fff; flex: 2; }
+  .act .no { background: var(--chip); color: var(--warn); }
+  .act button:disabled { opacity: .5; cursor: default; }
+
+  .tblgrp { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 12px; overflow: hidden; }
+  .tblgrp .gh { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 16px; background: var(--chip); font-weight: 800; font-size: 18px; }
+  .tblgrp .gh b { font-variant-numeric: tabular-nums; }
+  .tblgrp .sh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 16px; border-top: 2px solid var(--line); font-weight: 800; font-size: 15px; }
+  .tblgrp .sh b { font-variant-numeric: tabular-nums; }
+  .tblgrp .sh .also { color: var(--brand); font-weight: 700; }
+  .tblgrp .row { padding: 10px 16px; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: flex-start; }
+  .tblgrp .row .meta { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3em; }
+  .tblgrp .row .what { flex: 1; font-size: 14px; }
+  .tblgrp .row .amt { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .st { font-size: 12px; font-weight: 800; border-radius: 6px; padding: 2px 6px; margin-left: 4px; white-space: nowrap; }
+  .st.confirmed { background: var(--gold); color: var(--gold-ink); }
+  .st.ready { background: var(--ok); color: #fff; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="conn" id="conn"></span>
+    <b>Kedai Putri · <span data-t="title"></span></b>
+    <select id="langSel" aria-label="Bahasa / Language / Язык">
+      <option value="id">ID</option><option value="en">EN</option><option value="ru">RU</option>
+    </select>
+    <button id="logout" data-t="logout" hidden></button>
+  </div>
+</header>
+<button class="banner" id="soundBanner" data-t="soundOn" hidden></button>
+
+<form id="login" hidden>
+  <h1>Kedai Putri · <span data-t="title"></span></h1>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="username" required>
+  <label for="password" data-t="password"></label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button type="submit" data-t="signIn"></button>
+  <p class="err"></p>
+</form>
+
+<main id="app" class="wrap" hidden>
+  <h2><span data-t="newOrders"></span><span class="count" id="newCount" hidden></span></h2>
+  <div id="newList"></div>
+
+  <section id="readySec" hidden>
+    <h2 data-t="readyTitle"></h2>
+    <div id="readyList"></div>
+  </section>
+
+  <h2 data-t="todayTitle"></h2>
+  <div id="todayList"></div>
+</main>
+
+<script src="menu.js"></script>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const A = window.APP, esc = A.esc, $ = (s) => document.querySelector(s);
+
+  const UI = {
+    title:      { id: 'Pelayan', en: 'Waiter', ru: 'Официант' },
+    password:   { id: 'Kata sandi', en: 'Password', ru: 'Пароль' },
+    signIn:     { id: 'Masuk', en: 'Sign in', ru: 'Войти' },
+    logout:     { id: 'Keluar', en: 'Sign out', ru: 'Выйти' },
+    soundOn:    { id: '🔔 Ketuk di sini untuk menyalakan suara', en: '🔔 Tap here to turn on sound', ru: '🔔 Нажмите, чтобы включить звук' },
+    newOrders:  { id: 'Pesanan baru', en: 'New orders', ru: 'Новые заказы' },
+    noNew:      { id: 'Tidak ada pesanan baru', en: 'No new orders', ru: 'Новых заказов нет' },
+    readyTitle: { id: 'Siap diantar', en: 'Ready — take to the table', ru: 'Готово — отнести' },
+    todayTitle: { id: 'Hari ini per meja', en: 'Today by table', ru: 'Сегодня по столам' },
+    noToday:    { id: 'Belum ada pesanan yang dikonfirmasi', en: 'No confirmed orders yet', ru: 'Подтверждённых заказов пока нет' },
+    table:      { id: 'Meja', en: 'Table', ru: 'Стол' },
+    repeat:     { id: 'Pesanan tambahan', en: 'Extra order', ru: 'Дозаказ' },
+    confirm:    { id: 'Konfirmasi', en: 'Confirm', ru: 'Подтвердить' },
+    reject:     { id: 'Tolak', en: 'Reject', ru: 'Отклонить' },
+    rejectQ:    { id: 'Tolak pesanan meja {n}?', en: 'Reject the order for table {n}?', ru: 'Отклонить заказ стола {n}?' },
+    served:     { id: 'Sudah diantar', en: 'Served', ru: 'Отнёс' },
+    unknown:    { id: 'menu tidak dikenal', en: 'unknown dish', ru: 'неизвестное блюдо' },
+    bigQty:     { id: 'jumlah besar', en: 'large quantity', ru: 'много' },
+    total:      { id: 'Total', en: 'Total', ru: 'Итого' },
+    alsoAt:     { id: '· juga di meja', en: '· also at table', ru: '· ещё стол' },
+    taken:      { id: 'Pesanan ini sudah diproses.', en: 'This order has already been handled.', ru: 'Этот заказ уже обработан.' },
+    error:      { id: 'Gagal:', en: 'Error:', ru: 'Ошибка:' },
+    min:        { id: 'mnt', en: 'min', ru: 'мин' },
+    st_confirmed: { id: 'Dimasak', en: 'Cooking', ru: 'Готовится' },
+    st_ready:     { id: 'Siap', en: 'Ready', ru: 'Готово' },
+  };
+  const FLAG = { id: '🇮🇩', en: '🇬🇧', ru: '🇷🇺', zh: '🇨🇳', ja: '🇯🇵' };
+  const BIG_QTY = 10;
+
+  let lang = (A.store.get('kp-admin-lang') || 'id');
+  if (!UI.title[lang]) lang = 'id';
+  const T = (k) => UI[k][lang];
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T(el.dataset.t); });
+    $('#langSel').value = lang;
+  }
+  $('#langSel').addEventListener('change', (e) => {
+    lang = e.target.value; A.store.set('kp-admin-lang', lang); applyLang(); renderAll();
+  });
+  applyLang();
+  A.devBadge();
+
+  const sb = A.client('kp-admin-auth');
+  if (!sb) {
+    document.body.insertAdjacentHTML('beforeend', '<p class="wrap empty" style="margin-top:30px">Orders are disabled: Supabase is not configured (config.js) or failed to load.</p>');
+    return;
+  }
+
+  // ---- состояние ----
+  let orders = new Map();        // id -> строка заказа (только сегодняшние)
+  let loaded = false;
+  const tableEdits = {};          // id -> номер стола, выбранный официантом до подтверждения
+  const busy = new Set();         // id заказов, по которым идёт запрос
+
+  // «Отнёс» — отметка только на этом устройстве, на сегодня (в БД статуса после ready нет)
+  const servedKey = 'kp-admin-served';
+  function served() {
+    const s = A.store.get(servedKey);
+    const today = new Date().toDateString();
+    return s && s.day === today ? s : { day: today, ids: [] };
+  }
+  function markServed(id) { const s = served(); s.ids.push(id); A.store.set(servedKey, s); renderAll(); }
+
+  // ---- рендер ----
+  const ago = (iso) => Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+  const isRepeat = (o) => [...orders.values()].some((p) => p.id !== o.id && p.session_id === o.session_id &&
+    (p.status === 'confirmed' || p.status === 'ready'));
+  const tableOptions = (sel) => Array.from({ length: A.C.tableCount }, (_, i) =>
+    `<option value="${i + 1}"${i + 1 === sel ? ' selected' : ''}>${i + 1}</option>`).join('');
+
+  function itemsHtml(o, withPrice) {
+    return '<ul class="items">' + (o.items || []).map((i) => {
+      const d = A.DISH[i.dish];
+      const big = !(i.qty >= 1) || i.qty > BIG_QTY;
+      const flags = [];
+      if (!d) flags.push(T('unknown'));
+      if (big) flags.push(T('bigQty'));
+      const tr = d && lang !== 'id' && d.n[lang] ? `<span class="tr">${esc(d.n[lang])}</span>` : '';
+      return `<li class="${flags.length ? 'bad' : ''}">
+        <span class="q">${esc(i.qty)}×</span>
+        <span class="nm">${esc(d ? d.n.id : i.dish)}${tr}
+          ${i.note ? `<span class="note">✎ ${esc(i.note)}</span>` : ''}
+          ${flags.length ? `<span class="flag">⚠ ${esc(flags.join(', '))}</span>` : ''}</span>
+        ${withPrice && d ? `<span class="pr">${A.rp(d.p * (i.qty || 0))}</span>` : ''}
+      </li>`;
+    }).join('') + '</ul>';
+  }
+
+  function newCard(o) {
+    const sel = tableEdits[o.id] || o.table_no;
+    const dis = busy.has(o.id) ? ' disabled' : '';
+    return `<div class="card new" data-id="${o.id}">
+      <div class="head">
+        <label class="tno">${esc(T('table'))}
+          <select data-table="${o.id}" class="${sel !== o.table_no ? 'changed' : ''}"${dis}>${tableOptions(sel)}</select></label>
+        <span class="meta">${A.hhmm(o.created_at)} · ${ago(o.created_at)} ${esc(T('min'))}</span>
+        <span class="sp"></span>
+        ${isRepeat(o) ? `<span class="tag rep">${esc(T('repeat'))}</span>` : ''}
+        ${o.lang ? `<span class="tag lang">${FLAG[o.lang] || ''} ${esc(String(o.lang).toUpperCase())}</span>` : ''}
+      </div>
+      ${itemsHtml(o, true)}
+      ${o.note ? `<p class="onote">✎ ${esc(o.note)}</p>` : ''}
+      <div class="sumrow"><span>${esc(T('total'))}</span><b>${A.rp(A.orderSum(o))}</b></div>
+      <div class="act">
+        <button class="no" data-reject="${o.id}"${dis}>${esc(T('reject'))}</button>
+        <button class="yes" data-confirm="${o.id}"${dis}>${esc(T('confirm'))}</button>
+      </div>
+    </div>`;
+  }
+
+  function readyCard(o) {
+    return `<div class="card ready">
+      <div class="head">
+        <span class="tno">${esc(T('table'))} ${o.table_no}</span>
+        <span class="meta">${A.hhmm(o.created_at)}</span>
+      </div>
+      ${itemsHtml(o, false)}
+      ${o.note ? `<p class="onote">✎ ${esc(o.note)}</p>` : ''}
+      <div class="act"><button class="yes" data-served="${o.id}">✓ ${esc(T('served'))}</button></div>
+    </div>`;
+  }
+
+  function renderAll() {
+    if (!loaded) return;
+    const list = [...orders.values()].sort((a, b) => a.created_at.localeCompare(b.created_at));
+
+    // новые: старые сверху — первым подходим к тем, кто ждёт дольше
+    const fresh = list.filter((o) => o.status === 'new');
+    $('#newList').innerHTML = fresh.length ? fresh.map(newCard).join('') : `<p class="empty">${esc(T('noNew'))}</p>`;
+    $('#newCount').hidden = !fresh.length;
+    $('#newCount').textContent = fresh.length;
+    document.title = (fresh.length ? `(${fresh.length}) ` : '') + 'Kedai Putri · ' + T('title');
+
+    const s = served();
+    const ready = list.filter((o) => o.status === 'ready' && !s.ids.includes(o.id));
+    $('#readySec').hidden = !ready.length;
+    $('#readyList').innerHTML = ready.map(readyCard).join('');
+
+    // сегодня по столам, внутри стола — по сессиям гостей (разные компании за одним столом,
+    // раздельный счёт). Столы и сессии со свежими заказами сверху.
+    const done = list.filter((o) => o.status === 'confirmed' || o.status === 'ready'); // по возрастанию времени
+    const byTable = new Map();
+    done.forEach((o) => {
+      if (!byTable.has(o.table_no)) byTable.set(o.table_no, new Map());
+      const ss = byTable.get(o.table_no);
+      if (!ss.has(o.session_id)) ss.set(o.session_id, []);
+      ss.get(o.session_id).push(o);
+    });
+    // за какими столами сессия ещё заказывала сегодня (гость пересел)
+    const tablesOf = new Map();
+    done.forEach((o) => {
+      if (!tablesOf.has(o.session_id)) tablesOf.set(o.session_id, new Set());
+      tablesOf.get(o.session_id).add(o.table_no);
+    });
+    const last = (os) => os[os.length - 1].created_at;
+    const sum = (os) => os.reduce((s, o) => s + A.orderSum(o), 0);
+    const tables = [...byTable.entries()].map(([t, ss]) => {
+      const sessions = [...ss.entries()].map(([sid, os]) => ({ sid, os }));
+      return { t, sessions, latest: sessions.reduce((m, s) => (last(s.os) > m ? last(s.os) : m), '') };
+    }).sort((a, b) => b.latest.localeCompare(a.latest));
+
+    const orderRow = (o) => {
+      const what = (o.items || []).map((i) => `${esc(i.qty)}× ${esc(A.DISH[i.dish] ? A.DISH[i.dish].n.id : i.dish)}`).join(', ');
+      return `<div class="row"><span class="meta">${A.hhmm(o.created_at)}</span>
+        <span class="what">${what}<span class="st ${o.status}">${esc(T('st_' + o.status))}</span></span>
+        <span class="amt">${A.rp(A.orderSum(o))}</span></div>`;
+    };
+    // Общей суммы по столу нет намеренно: за одним столом за день бывают разные компании,
+    // счёт выставляется по сессии гостя.
+    $('#todayList').innerHTML = tables.length ? tables.map(({ t, sessions }) => {
+      const body = sessions.slice().sort((a, b) => last(b.os).localeCompare(last(a.os))).map((s) => {
+        const others = [...tablesOf.get(s.sid)].filter((x) => x !== t);
+        const moved = others.length ? ` <span class="also">${esc(T('alsoAt'))} ${others.join(', ')}</span>` : '';
+        const head = `<div class="sh"><span>${A.hhmm(s.os[0].created_at)}–${A.hhmm(last(s.os))}${moved}</span><b>${A.rp(sum(s.os))}</b></div>`;
+        return head + s.os.slice().reverse().map(orderRow).join('');
+      }).join('');
+      return `<div class="tblgrp"><div class="gh"><span>${esc(T('table'))} ${t}</span></div>${body}</div>`;
+    }).join('') : `<p class="empty">${esc(T('noToday'))}</p>`;
+  }
+
+  // ---- действия ----
+  document.addEventListener('change', (e) => {
+    const id = e.target.dataset && e.target.dataset.table;
+    if (!id) return;
+    const o = orders.get(id);
+    const n = +e.target.value;
+    if (o && n !== o.table_no) tableEdits[id] = n; else delete tableEdits[id];
+    e.target.classList.toggle('changed', !!tableEdits[id]);
+  });
+
+  document.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-confirm]'), r = e.target.closest('[data-reject]'), s = e.target.closest('[data-served]');
+    if (c) setStatus(c.dataset.confirm, 'confirmed');
+    else if (r) {
+      const o = orders.get(r.dataset.reject);
+      if (o && confirm(T('rejectQ').replace('{n}', tableEdits[o.id] || o.table_no))) setStatus(o.id, 'rejected');
+    } else if (s) markServed(s.dataset.served);
+  });
+
+  async function setStatus(id, status) {
+    const o = orders.get(id);
+    if (!o || busy.has(id)) return;
+    const patch = { status };
+    if (status === 'confirmed' && tableEdits[id]) patch.table_no = tableEdits[id];
+    busy.add(id); renderAll();
+    let res;
+    try {
+      // .eq('status','new') — если двое нажали одновременно, сработает только первый
+      res = await sb.from('orders').update(patch).eq('id', id).eq('status', 'new').select();
+    } catch (err) { res = { error: err }; }
+    busy.delete(id);
+    if (res.error) alert(T('error') + ' ' + (res.error.message || res.error));
+    else if (!res.data || !res.data.length) { alert(T('taken')); reload(); }
+    else { orders.set(id, res.data[0]); delete tableEdits[id]; }
+    renderAll();
+  }
+
+  // ---- данные: загрузка + realtime ----
+  function setConn(on) { $('#conn').classList.toggle('on', on); }
+
+  async function reload() {
+    const { data, error } = await sb.from('orders').select('*')
+      .gte('created_at', A.startOfToday().toISOString()).order('created_at');
+    if (error) { console.warn(error); setConn(false); return; }
+    if (loaded && data.some((o) => o.status === 'new' && !orders.has(o.id))) A.sound.play(2);
+    orders = new Map(data.map((o) => [o.id, o]));
+    Object.keys(tableEdits).forEach((id) => { const o = orders.get(id); if (!o || o.status !== 'new') delete tableEdits[id]; });
+    loaded = true;
+    renderAll();
+  }
+
+  function onChange(p) {
+    const o = p.new;
+    if (!o || !o.id || new Date(o.created_at) < A.startOfToday()) return;
+    const prev = orders.get(o.id);
+    orders.set(o.id, o);
+    if (o.status === 'new' && !prev) A.sound.play(2);
+    else if (o.status === 'ready' && (!prev || prev.status !== 'ready')) A.sound.play(1);
+    if (o.status !== 'new') delete tableEdits[o.id];
+    renderAll();
+  }
+
+  async function start() {
+    $('#logout').hidden = false;
+    $('#logout').addEventListener('click', () => sb.auth.signOut());
+    A.sound.init($('#soundBanner'));
+    $('#soundBanner').addEventListener('click', A.sound.unlock);
+    A.keepAwake();
+    const { data } = await sb.auth.getSession();
+    if (data.session) sb.realtime.setAuth(data.session.access_token);
+    await reload();
+    sb.channel('orders-admin')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, onChange)
+      .subscribe((status) => {
+        setConn(status === 'SUBSCRIBED');
+        if (status === 'SUBSCRIBED') reload(); // догоняем то, что пропустили, пока не было связи
+      });
+    // страховка: realtime мог молча отвалиться, а телефон — уснуть
+    setInterval(reload, 60000);
+    setInterval(renderAll, 30000); // «N мин» в карточках
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reload(); });
+  }
+
+  A.staffAuth(sb, start);
+})();
+</script>
+</body>
+</html>
