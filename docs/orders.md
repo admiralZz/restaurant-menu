@@ -99,6 +99,50 @@ grant execute on function my_orders(uuid) to anon, authenticated;
 - **Вставка с фронта** — `insert` без `.select()`: права на чтение у anon нет, и так и должно быть.
 - **Старые заказы** не удаляем: админка просто показывает сегодняшние.
 
+## Конфигурация (для фронта и Claude Code)
+
+В код попадают два значения на каждое окружение: Project URL и publishable key. Логины персонала вводятся на экране входа, а всё остальное фронту не нужно.
+
+| Что | Dev | Prod | Где взять | Куда идёт |
+| --- | --- | --- | --- | --- |
+| Project URL | `https://bkfidwrckzgbjrtyhzrt.supabase.co` | появится после создания проекта (Singapore) | Project Settings → Data API | `config.js` |
+| Publishable key | `sb_publishable_gCkuUY5sMxKD6yyNzdUwFg_jC6cxaRD` | `sb_publishable_…` | Project Settings → API Keys | `config.js` |
+| Логины персонала (staff, kitchen) | созданы | создать заново | Authentication → Users | вводятся на экране входа, в код и репозиторий не кладутся |
+| Secret key | — | — | — | никуда: обходит RLS, сервера у нас нет |
+| Database password | — | — | — | не нужен, только для прямого подключения к БД |
+
+Один общий `config.js` подключается в три страницы и сам выбирает окружение по адресу страницы:
+
+```js
+// config.js — единственное место с настройками окружения
+const ENV = {
+  dev:  { url: 'https://bkfidwrckzgbjrtyhzrt.supabase.co', key: 'sb_publishable_DEV' },
+  prod: { url: 'https://PROD_REF.supabase.co',             key: 'sb_publishable_PROD' },
+};
+
+const host = location.hostname;
+const isDev = host === 'localhost' || host === '127.0.0.1' || host.startsWith('192.168.');
+
+window.APP_CONFIG = {
+  ...(isDev ? ENV.dev : ENV.prod),
+  env: isDev ? 'dev' : 'prod',
+  tableCount: 30,          // должно совпадать с check (table_no between 1 and 30)
+  sessionTtlHours: 6,
+};
+```
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+  const sb = supabase.createClient(APP_CONFIG.url, APP_CONFIG.key);
+</script>
+```
+
+- Publishable key публичный, его можно коммитить вместе с `config.js`.
+- В dev страницы показывают плашку «DEV», чтобы не перепутать окружения.
+- Локально страницы открываются через `python -m http.server 8000` или `npx serve`, а не как файл. С телефона — по адресу вида `http://192.168.x.x:8000/?t=5`.
+
 ## Безопасность
 
 Главная защита — официант: на кухню попадает только то, что он подтвердил у стола. Всё остальное — страховка.
