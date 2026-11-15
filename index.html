@@ -293,6 +293,7 @@
   .ord .onote { margin: 0 0 8px; font-size: 14px; }
   .ord .foot-row { color: var(--muted); font-size: 14px; }
   .ord .foot-row b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .ord .paidtag { background: var(--ink); color: var(--bg); border-radius: 6px; padding: 2px 7px; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
   .ord.rejected { opacity: .6; }
   .ord.rejected .foot-row b { text-decoration: line-through; }
   .ord.ready { border-color: #1fa855; box-shadow: 0 0 0 1px #1fa855 inset; }
@@ -403,6 +404,7 @@
     st_confirmed: { id: 'Sedang dimasak', en: 'Being prepared', ru: 'Готовится', zh: '制作中', ja: '調理中' },
     st_ready:     { id: 'Siap', en: 'Ready', ru: 'Готово', zh: '已做好', ja: '完成' },
     st_rejected:  { id: 'Ditolak', en: 'Declined', ru: 'Отклонён', zh: '已拒绝', ja: 'お受けできませんでした' },
+    paid:      { id: 'Lunas', en: 'Paid', ru: 'Оплачено', zh: '已付款', ja: '支払い済み' },
     confirmedSum: { id: 'Total yang dikonfirmasi', en: 'Confirmed total', ru: 'Сумма подтверждённых', zh: '已确认金额', ja: '確定済みの合計' },
     addMore:   { id: 'Pesan lagi', en: 'Order more', ru: 'Дозаказать', zh: '继续点餐', ja: '追加で注文する' },
     startOver: { id: 'Mulai dari awal', en: 'Start over', ru: 'Начать заново', zh: '重新开始', ja: '最初からやり直す' },
@@ -801,7 +803,7 @@
       const items = (o.items || []).map((i) =>
         `<li>${i.qty} × ${esc(dname(i.dish))}${i.note ? ` <i>— ${esc(i.note)}</i>` : ''}</li>`).join('');
       h += `<div class="ord ${o.status}">
-        <div class="row"><span class="time">${A.hhmm(o.created_at)}</span><span class="st"><span class="dot ${o.status}"></span>${esc(UI['st_' + o.status][lang])}</span></div>
+        <div class="row"><span class="time">${A.hhmm(o.created_at)}</span><span class="st"><span class="dot ${o.status}"></span>${esc(UI['st_' + o.status][lang])}${o.paid ? `<span class="paidtag">${esc(UI.paid[lang])}</span>` : ''}</span></div>
         <ul>${items}</ul>
         ${o.note ? `<p class="onote">${esc(o.note)}</p>` : ''}
         <div class="row foot-row"><span>${esc(UI.table[lang])} ${o.table_no}</span><b>${A.rp(A.orderSum(o))}</b></div>

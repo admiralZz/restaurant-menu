@@ -125,6 +125,70 @@
   .st { font-size: 12px; font-weight: 800; border-radius: 6px; padding: 2px 6px; margin-left: 4px; white-space: nowrap; }
   .st.confirmed { background: var(--gold); color: var(--gold-ink); }
   .st.ready { background: var(--ok); color: #fff; }
+  .st.new { background: var(--chip); color: var(--ink); }
+  .st.paid, .tag.paid { background: var(--ink); color: var(--bg); }
+  /* оплаченные — приглушённо, когда включено «Показывать оплаченные» */
+  .tblgrp .row.paid, .tblgrp .sess.paid .sh { opacity: .5; }
+  .tblgrp .sh small { font-weight: 700; color: var(--muted); font-size: 13px; margin-left: 6px; }
+  h2 .showpaid { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; }
+  h2 .showpaid input { width: 18px; height: 18px; margin: 0; accent-color: var(--brand); }
+  .act + .act { margin-top: 10px; }
+  /* группы кнопок в карточке разделены одинаково: черта и отступ */
+  .act.sep { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+  .act .outline { background: transparent; border: 2px solid var(--ok); color: var(--ok); }
+  .act .danger { background: var(--warn); color: #fff; }
+
+  /* ---------- Подтверждение действия (вместо confirm()) ---------- */
+  dialog.ask {
+    border: 0; padding: 0; width: min(92vw, 420px); border-radius: 18px;
+    background: var(--surface); color: var(--ink); box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
+  }
+  dialog.ask::backdrop { background: rgba(10, 5, 4, .6); }
+  .ask .in { padding: 20px 18px 6px; }
+  .ask h3 { margin: 0 0 6px; font-size: 21px; font-weight: 800; line-height: 1.25; }
+  .ask .txt { margin: 0; color: var(--muted); font-size: 15px; }
+  .ask .lst { list-style: none; padding: 0; margin: 12px 0 0; }
+  .ask .lst li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px dashed var(--line); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ask .lst li:first-child { border-top: 0; }
+  .ask .lst li span { color: var(--muted); }
+  .ask .tot { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; padding-top: 10px; border-top: 2px solid var(--line); font-weight: 800; font-size: 20px; }
+  .ask .tot b { font-variant-numeric: tabular-nums; }
+  .ask .act { padding: 14px 18px 18px; margin: 0; }
+  .st.rejected { background: var(--warn-bg); color: var(--warn); }
+
+  /* тап по заказу открывает карточку */
+  [data-open] { cursor: pointer; }
+  .tblgrp .row[data-open]:active, .card[data-open]:active { filter: brightness(.97); }
+
+  /* ---------- Карточка заказа (панель снизу) ---------- */
+  dialog.sheet {
+    border: 0; padding: 0; width: 100%; max-width: 640px; max-height: 92vh; max-height: 92dvh;
+    margin: auto auto 0; border-radius: 20px 20px 0 0; background: var(--surface); color: var(--ink);
+  }
+  dialog.sheet[open] { display: flex; flex-direction: column; }
+  dialog.sheet::backdrop { background: rgba(10, 5, 4, .6); }
+  .sheet header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  .sheet header .tno { font-size: 26px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .sheet header .tno select { font-size: 24px; font-weight: 800; padding: 2px 8px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .sheet header .tno select.changed { border-color: var(--brand); background: var(--warn-bg); }
+  .sheet header .sp { flex: 1; }
+  .sheet .close { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--chip); font-size: 18px; cursor: pointer; flex: none; }
+  .sheet .body { overflow: auto; padding: 12px 16px 16px; flex: 1; overscroll-behavior: contain; }
+  .sheet .meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sheet .foot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+  .sheet .foot .act { margin-top: 0; }
+  .act .alt { background: var(--chip); color: var(--ink); }
+  .move { background: var(--chip); border-radius: 14px; padding: 12px; margin-top: 12px; }
+  .move .mv { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 800; font-size: 19px; }
+  .move select { font-size: 22px; font-weight: 800; padding: 4px 10px; border: 2px solid var(--brand); border-radius: 10px; background: var(--surface); }
+  .move .act { margin-top: 12px; }
+  .items.big li { font-size: 20px; padding: 10px 0; }
+  .items.big .q { font-size: 22px; }
+  .items.big .tr { font-size: 15px; }
+  .items.big .note { font-size: 17px; margin-top: 2px; }
+  .items.big .pr { font-size: 16px; }
+  .sheet .onote { font-size: 17px; }
+  .sheet .sumrow { font-size: 20px; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -160,9 +224,13 @@
     <div id="readyList"></div>
   </section>
 
-  <h2 data-t="todayTitle"></h2>
+  <h2><span data-t="todayTitle"></span>
+    <label class="showpaid"><input type="checkbox" id="showPaid"><span data-t="showPaid"></span></label></h2>
   <div id="todayList"></div>
 </main>
+
+<dialog class="sheet" id="orderDlg"></dialog>
+<dialog class="ask" id="askDlg"></dialog>
 
 <script src="menu.js"></script>
 <script src="config.js"></script>
@@ -196,8 +264,25 @@
     taken:      { id: 'Pesanan ini sudah diproses.', en: 'This order has already been handled.', ru: 'Этот заказ уже обработан.' },
     error:      { id: 'Gagal:', en: 'Error:', ru: 'Ошибка:' },
     min:        { id: 'mnt', en: 'min', ru: 'мин' },
+    st_new:       { id: 'Baru', en: 'New', ru: 'Новый' },
     st_confirmed: { id: 'Dimasak', en: 'Cooking', ru: 'Готовится' },
     st_ready:     { id: 'Siap', en: 'Ready', ru: 'Готово' },
+    st_rejected:  { id: 'Ditolak', en: 'Rejected', ru: 'Отклонён' },
+    close:        { id: 'Tutup', en: 'Close', ru: 'Закрыть' },
+    moveTable:    { id: 'Pindah meja', en: 'Change table', ru: 'Поменять столик' },
+    moveTo:       { id: 'Pindah ke meja', en: 'Move to table', ru: 'Пересадить за стол' },
+    save:         { id: 'Simpan', en: 'Save', ru: 'Сохранить' },
+    cancel:       { id: 'Batal', en: 'Cancel', ru: 'Отмена' },
+    paid:         { id: 'Lunas', en: 'Paid', ru: 'Оплачен' },
+    paidSum:      { id: 'lunas', en: 'paid', ru: 'оплачено' },
+    markPaid:     { id: 'Tandai lunas', en: 'Mark as paid', ru: 'Отметить оплаченным' },
+    unmarkPaid:   { id: 'Batalkan lunas', en: 'Unmark paid', ru: 'Снять оплату' },
+    payAll:       { id: 'Lunas semua tamu ini', en: 'All paid for this guest', ru: 'Оплачено всё у этого гостя' },
+    payAllQ:      { id: 'Semua pesanan tamu ini lunas?', en: 'Is everything paid for this guest?', ru: 'Гость оплатил всё?' },
+    payAllTxt:    { id: 'Pesanan berikut akan ditandai lunas dan disembunyikan dari daftar.', en: 'These orders will be marked as paid and hidden from the list.', ru: 'Эти заказы отметятся оплаченными и скроются из списка.' },
+    payAllOk:     { id: 'Lunas', en: 'Paid', ru: 'Оплачено' },
+    rejectTxt:    { id: 'Tamu akan melihat «Ditolak». Pesanan tidak akan sampai ke dapur.', en: 'The guest will see “Declined”. The order won’t go to the kitchen.', ru: 'Гость увидит «Отклонён», на кухню заказ не попадёт.' },
+    showPaid:     { id: 'Tampilkan yang lunas', en: 'Show paid', ru: 'Показывать оплаченные' },
   };
   const FLAG = { id: '🇮🇩', en: '🇬🇧', ru: '🇷🇺', zh: '🇨🇳', ja: '🇯🇵' };
   const BIG_QTY = 10;
@@ -247,13 +332,21 @@
     return SESS_COLORS[Math.abs(h) % SESS_COLORS.length];
   }
   const ago = (iso) => Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
-  const isRepeat = (o) => [...orders.values()].some((p) => p.id !== o.id && p.session_id === o.session_id &&
-    (p.status === 'confirmed' || p.status === 'ready'));
+  const accepted = (o) => o.status === 'confirmed' || o.status === 'ready';
+  // Открытый счёт: подтверждён/готов и ещё не оплачен
+  const open = (o) => accepted(o) && !o.paid;
+  // «Дозаказ» — только к неоплаченному счёту: гость, который оплатил и вернулся, — это новый визит
+  const isRepeat = (o) => [...orders.values()].some((p) => p.id !== o.id && p.session_id === o.session_id && open(p));
+  // Неоплаченные заказы гостя (для «Оплачено всё у этого гостя»)
+  const openOfSession = (sid) => [...orders.values()].filter((p) => p.session_id === sid && open(p));
+  const sumOf = (os) => os.reduce((s, o) => s + A.orderSum(o), 0);
+
+  let showPaid = !!A.store.get('kp-admin-show-paid');
   const tableOptions = (sel) => Array.from({ length: A.C.tableCount }, (_, i) =>
     `<option value="${i + 1}"${i + 1 === sel ? ' selected' : ''}>${i + 1}</option>`).join('');
 
-  function itemsHtml(o, withPrice) {
-    return '<ul class="items">' + (o.items || []).map((i) => {
+  function itemsHtml(o, withPrice, big) {
+    return `<ul class="items${big ? ' big' : ''}">` + (o.items || []).map((i) => {
       const d = A.DISH[i.dish];
       const big = !(i.qty >= 1) || i.qty > BIG_QTY;
       const flags = [];
@@ -273,7 +366,7 @@
   function newCard(o) {
     const sel = tableEdits[o.id] || o.table_no;
     const dis = busy.has(o.id) ? ' disabled' : '';
-    return `<div class="card new" data-id="${o.id}">
+    return `<div class="card new" data-open="${o.id}">
       <div class="head">
         <label class="tno">${esc(T('table'))}
           <select data-table="${o.id}" class="${sel !== o.table_no ? 'changed' : ''}"${dis}>${tableOptions(sel)}</select></label>
@@ -293,7 +386,7 @@
   }
 
   function readyCard(o) {
-    return `<div class="card ready">
+    return `<div class="card ready" data-open="${o.id}">
       <div class="head">
         <span class="tno">${esc(T('table'))} ${o.table_no}</span>
         <span class="meta">${A.hhmm(o.created_at)}</span>
@@ -321,8 +414,8 @@
     $('#readyList').innerHTML = ready.map(readyCard).join('');
 
     // сегодня по столам, внутри стола — по сессиям гостей (разные компании за одним столом,
-    // раздельный счёт). Столы и сессии со свежими заказами сверху.
-    const done = list.filter((o) => o.status === 'confirmed' || o.status === 'ready'); // по возрастанию времени
+    // раздельный счёт). Столы и сессии со свежими заказами сверху. Оплаченные по умолчанию скрыты.
+    const done = list.filter((o) => accepted(o) && (showPaid || !o.paid)); // по возрастанию времени
     const byTable = new Map();
     done.forEach((o) => {
       if (!byTable.has(o.table_no)) byTable.set(o.table_no, new Map());
@@ -330,9 +423,10 @@
       if (!ss.has(o.session_id)) ss.set(o.session_id, []);
       ss.get(o.session_id).push(o);
     });
-    // за какими столами сессия ещё заказывала сегодня (гость пересел)
+    // за какими столами у гостя есть ещё НЕОПЛАЧЕННЫЙ счёт (пересел посреди ужина — счёт надо сложить).
+    // Оплаченные не считаем: гость оплатил за столом 5 и вернулся за 7 — это отдельный визит.
     const tablesOf = new Map();
-    done.forEach((o) => {
+    list.filter(open).forEach((o) => {
       if (!tablesOf.has(o.session_id)) tablesOf.set(o.session_id, new Set());
       tablesOf.get(o.session_id).add(o.table_no);
     });
@@ -345,31 +439,212 @@
 
     const orderRow = (o) => {
       const what = (o.items || []).map((i) => `${esc(i.qty)}× ${esc(A.DISH[i.dish] ? A.DISH[i.dish].n.id : i.dish)}`).join(', ');
-      return `<div class="row"><span class="meta">${A.hhmm(o.created_at)}</span>
-        <span class="what">${what}<span class="st ${o.status}">${esc(T('st_' + o.status))}</span></span>
+      return `<div class="row${o.paid ? ' paid' : ''}" data-open="${o.id}"><span class="meta">${A.hhmm(o.created_at)}</span>
+        <span class="what">${what}<span class="st ${o.status}">${esc(T('st_' + o.status))}</span>${o.paid ? `<span class="st paid">${esc(T('paid'))}</span>` : ''}</span>
         <span class="amt">${A.rp(A.orderSum(o))}</span></div>`;
     };
     // Общей суммы по столу нет намеренно: за одним столом за день бывают разные компании,
     // счёт выставляется по сессии гостя.
     $('#todayList').innerHTML = tables.length ? tables.map(({ t, sessions }) => {
       const body = sessions.slice().sort((a, b) => last(b.os).localeCompare(last(a.os))).map((s) => {
-        const others = [...tablesOf.get(s.sid)].filter((x) => x !== t);
+        const others = [...(tablesOf.get(s.sid) || [])].filter((x) => x !== t);
         const moved = others.length ? ` <span class="also">${esc(T('alsoAt'))} ${others.join(', ')}</span>` : '';
-        const head = `<div class="sh"><span>${A.hhmm(s.os[0].created_at)}–${A.hhmm(last(s.os))}${moved}</span><b>${A.rp(sum(s.os))}</b></div>`;
-        return `<div class="sess" style="--c:${sessColor(s.sid)}">${head}${s.os.slice().reverse().map(orderRow).join('')}</div>`;
+        // сумма в шапке — к оплате; оплаченное (если показано) — отдельно мелко
+        const unpaid = s.os.filter((o) => !o.paid), paid = s.os.filter((o) => o.paid);
+        const allPaid = !unpaid.length;
+        const amount = allPaid
+          ? `<b>${A.rp(sum(paid))} <span class="st paid">${esc(T('paid'))}</span></b>`
+          : `<b>${A.rp(sum(unpaid))}${paid.length ? `<small>+ ${esc(T('paidSum'))} ${A.rp(sum(paid))}</small>` : ''}</b>`;
+        const head = `<div class="sh"><span>${A.hhmm(s.os[0].created_at)}–${A.hhmm(last(s.os))}${moved}</span>${amount}</div>`;
+        return `<div class="sess${allPaid ? ' paid' : ''}" style="--c:${sessColor(s.sid)}">${head}${s.os.slice().reverse().map(orderRow).join('')}</div>`;
       }).join('');
       return `<div class="tblgrp"><div class="gh"><span>${esc(T('table'))} ${t}</span></div>${body}</div>`;
     }).join('') : `<p class="empty">${esc(T('noToday'))}</p>`;
+
+    renderModal(false);
+  }
+
+  // ---- карточка заказа: панель снизу, списки за ней продолжают обновляться ----
+  const dlg = $('#orderDlg');
+  let modalId = null, modalSig = '';
+  let moving = null; // «Поменять столик»: выбранный, но ещё не сохранённый номер стола
+
+  function openOrder(id) {
+    if (!orders.has(id)) return;
+    modalId = id; moving = null;
+    renderModal(true);
+    if (!dlg.open) dlg.showModal();
+  }
+
+  // Перерисовываем только когда что-то поменялось: иначе таймер «N мин» закрывал бы открытый выпадающий список
+  function renderModal(force) {
+    if (!dlg.open && !force) return;
+    const o = orders.get(modalId);
+    if (!o) { if (dlg.open) dlg.close(); return; }
+    const isServed = served().ids.includes(o.id);
+    const canMove = accepted(o);
+    if (!canMove) moving = null;
+    const sessOpen = openOfSession(o.session_id);
+    const sessBusy = sessOpen.some((p) => busy.has(p.id));
+    const sig = JSON.stringify([o, busy.has(o.id), tableEdits[o.id], lang, isRepeat(o), isServed, moving,
+      sessOpen.map((p) => p.id), sessBusy]);
+    if (!force && sig === modalSig) return;
+    modalSig = sig;
+
+    const dis = busy.has(o.id) ? ' disabled' : '';
+    const sel = tableEdits[o.id] || o.table_no;
+    // У нового заказа стол выбирается в списке и уходит вместе с «Подтвердить».
+    // У подтверждённого/готового — только через «Поменять столик» → выбрать → «Сохранить».
+    const tableCtl = o.status === 'new'
+      ? `<select data-table="${o.id}" class="${sel !== o.table_no ? 'changed' : ''}"${dis}>${tableOptions(sel)}</select>`
+      : `${o.table_no}`;
+
+    const moveBox = moving == null ? '' : `<div class="move">
+        <div class="mv">${esc(T('moveTo'))} ${o.table_no} →
+          <select data-movesel="${o.id}"${dis}>${tableOptions(moving)}</select></div>
+        <div class="act">
+          <button class="alt" data-move-cancel${dis}>${esc(T('cancel'))}</button>
+          <button class="yes" data-move-save="${o.id}"${moving === o.table_no ? ' disabled' : dis}>${esc(T('save'))}</button>
+        </div>
+      </div>`;
+
+    let foot = '';
+    if (o.status === 'new') {
+      foot = `<div class="act">
+        <button class="no" data-reject="${o.id}"${dis}>${esc(T('reject'))}</button>
+        <button class="yes" data-confirm="${o.id}"${dis}>${esc(T('confirm'))}</button></div>`;
+    } else if (canMove && moving == null) {
+      const servedBtn = o.status === 'ready' && !isServed
+        ? `<button class="yes" data-served="${o.id}">✓ ${esc(T('served'))}</button>` : '';
+      // Оплата: флажок paid, его можно снять, если ошиблись
+      const payBtn = o.paid
+        ? `<button class="alt" data-pay="${o.id}"${dis}>${esc(T('unmarkPaid'))}</button>`
+        : `<button class="yes" data-pay="${o.id}"${dis}>✓ ${esc(T('markPaid'))}</button>`;
+      // «Оплачено всё» имеет смысл, когда у гостя больше одного неоплаченного заказа
+      const payAllBtn = sessOpen.length > 1
+        ? `<button class="outline" data-pay-all="${o.session_id}"${sessBusy ? ' disabled' : ''}>✓ ${esc(T('payAll'))} · ${A.rp(sumOf(sessOpen))}</button>`
+        : '';
+      foot = `<div class="act"><button class="alt" data-move-start="${o.id}"${dis}>⇄ ${esc(T('moveTable'))}</button>${servedBtn}</div>
+        <div class="act sep">${payBtn}</div>${payAllBtn ? `<div class="act sep">${payAllBtn}</div>` : ''}`;
+    }
+
+    dlg.innerHTML = `
+      <header>
+        <label class="tno">${esc(T('table'))} ${tableCtl}</label>
+        <span class="sp"></span>
+        <button class="close" data-close aria-label="${esc(T('close'))}">✕</button>
+      </header>
+      <div class="body">
+        <div class="meta-row">
+          <span>${A.hhmm(o.created_at)} · ${ago(o.created_at)} ${esc(T('min'))}</span>
+          <span class="st ${o.status}">${esc(T('st_' + o.status))}</span>
+          ${o.paid ? `<span class="tag paid">${esc(T('paid'))}</span>` : ''}
+          ${isRepeat(o) ? `<span class="tag rep">${esc(T('repeat'))}</span>` : ''}
+          ${o.lang ? `<span class="tag lang">${FLAG[o.lang] || ''} ${esc(String(o.lang).toUpperCase())}</span>` : ''}
+        </div>
+        ${itemsHtml(o, true, true)}
+        ${o.note ? `<p class="onote">✎ ${esc(o.note)}</p>` : ''}
+        <div class="sumrow"><span>${esc(T('total'))}</span><b>${A.rp(A.orderSum(o))}</b></div>
+        ${moveBox}
+      </div>
+      ${foot ? `<div class="foot">${foot}</div>` : ''}`;
+  }
+
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg || e.target.closest('[data-close]')) { dlg.close(); return; }
+    const o = orders.get(modalId);
+    if (!o) return;
+    if (e.target.closest('[data-move-start]')) { moving = o.table_no; renderModal(true); }
+    else if (e.target.closest('[data-move-cancel]')) { moving = null; renderModal(true); }
+    else if (e.target.closest('[data-move-save]')) {
+      moveTable(o.id, moving).then((ok) => { if (ok) { moving = null; renderModal(true); } });
+    }
+    else if (e.target.closest('[data-pay]')) setPaid([o.id], !o.paid);
+    else if (e.target.closest('[data-pay-all]')) {
+      const os = openOfSession(o.session_id).sort((a, b) => a.created_at.localeCompare(b.created_at));
+      if (!os.length) return;
+      const lst = os.map((p) => `<li><span>${esc(T('table'))} ${p.table_no} · ${A.hhmm(p.created_at)}</span>${A.rp(A.orderSum(p))}</li>`).join('');
+      ask({
+        title: T('payAllQ'),
+        body: `<p class="txt">${esc(T('payAllTxt'))}</p><ul class="lst">${lst}</ul>
+          <div class="tot"><span>${esc(T('total'))}</span><b>${A.rp(sumOf(os))}</b></div>`,
+        ok: `✓ ${T('payAllOk')} · ${A.rp(sumOf(os))}`,
+      }).then((yes) => { if (yes) setPaid(os.map((p) => p.id), true); });
+    }
+  });
+
+  // ---- подтверждение действия: своя модалка вместо системного confirm() ----
+  const askDlg = $('#askDlg');
+  let askResolve = null;
+  function ask({ title, body = '', ok, okClass = 'yes' }) {
+    if (askDlg.open) return Promise.resolve(false);
+    askDlg.innerHTML = `<div class="in"><h3>${esc(title)}</h3>${body}</div>
+      <div class="act"><button class="alt" data-ask="">${esc(T('cancel'))}</button>
+      <button class="${okClass}" data-ask="1">${esc(ok)}</button></div>`;
+    askDlg.returnValue = '';
+    askDlg.showModal();
+    return new Promise((resolve) => { askResolve = resolve; });
+  }
+  askDlg.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ask]');
+    if (b) askDlg.close(b.dataset.ask);
+    else if (e.target === askDlg) askDlg.close(''); // тап мимо — отмена
+  });
+  askDlg.addEventListener('close', () => {
+    const r = askResolve; askResolve = null;
+    if (r) r(askDlg.returnValue === '1'); // Esc тоже сюда, с пустым значением
+  });
+
+  // Флажок оплаты. Ставится только у confirmed/ready (то же проверяет check в БД).
+  // Берём именно те id, что видит официант, а не «всё по session_id» на сервере.
+  async function setPaid(ids, value) {
+    ids = ids.filter((id) => !busy.has(id));
+    if (!ids.length) return;
+    ids.forEach((id) => busy.add(id)); renderAll();
+    let res;
+    try {
+      res = await sb.from('orders').update({ paid: value }).in('id', ids)
+        .in('status', ['confirmed', 'ready']).select();
+    } catch (err) { res = { error: err }; }
+    ids.forEach((id) => busy.delete(id));
+    if (res.error) alert(T('error') + ' ' + (res.error.message || res.error));
+    else (res.data || []).forEach((row) => orders.set(row.id, row));
+    if (!res.error && (res.data || []).length < ids.length) reload(); // кто-то успел поменять заказ
+    renderAll();
+  }
+  dlg.addEventListener('close', () => { modalId = null; modalSig = ''; moving = null; });
+
+  // true — стол сохранён в БД
+  async function moveTable(id, n) {
+    const o = orders.get(id);
+    if (!o || busy.has(id) || !n || n === o.table_no) return false;
+    busy.add(id); renderAll();
+    let res;
+    try { res = await sb.from('orders').update({ table_no: n }).eq('id', id).select(); }
+    catch (err) { res = { error: err }; }
+    busy.delete(id);
+    const ok = !res.error && res.data && res.data.length > 0;
+    if (res.error) alert(T('error') + ' ' + (res.error.message || res.error));
+    else if (ok) orders.set(id, res.data[0]);
+    renderAll();
+    return ok;
   }
 
   // ---- действия ----
+  $('#showPaid').checked = showPaid;
+  $('#showPaid').addEventListener('change', (e) => {
+    showPaid = e.target.checked; A.store.set('kp-admin-show-paid', showPaid); renderAll();
+  });
+
   document.addEventListener('change', (e) => {
-    const id = e.target.dataset && e.target.dataset.table;
+    const d = e.target.dataset || {};
+    if (d.movesel) { moving = +e.target.value; renderModal(true); return; }
+    const id = d.table;
     if (!id) return;
     const o = orders.get(id);
     const n = +e.target.value;
     if (o && n !== o.table_no) tableEdits[id] = n; else delete tableEdits[id];
-    e.target.classList.toggle('changed', !!tableEdits[id]);
+    renderAll(); // стол выбирается и в карточке в списке, и в панели — держим их одинаковыми
   });
 
   document.addEventListener('click', (e) => {
@@ -377,8 +652,18 @@
     if (c) setStatus(c.dataset.confirm, 'confirmed');
     else if (r) {
       const o = orders.get(r.dataset.reject);
-      if (o && confirm(T('rejectQ').replace('{n}', tableEdits[o.id] || o.table_no))) setStatus(o.id, 'rejected');
+      if (o) ask({
+        title: T('rejectQ').replace('{n}', tableEdits[o.id] || o.table_no),
+        body: `<p class="txt">${esc(T('rejectTxt'))}</p>`,
+        ok: T('reject'), okClass: 'danger',
+      }).then((yes) => {
+        if (yes) setStatus(o.id, 'rejected').then(() => { if (modalId === o.id && dlg.open) dlg.close(); });
+      });
     } else if (s) markServed(s.dataset.served);
+    else {
+      const op = e.target.closest('[data-open]');
+      if (op && !e.target.closest('select, label, button')) openOrder(op.dataset.open);
+    }
   });
 
   async function setStatus(id, status) {
