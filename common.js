@@ -82,20 +82,28 @@
       ['pointerdown', 'keydown', 'touchend'].forEach((ev) => document.addEventListener(ev, unlock, { passive: true }));
       refresh();
     }
-    // times — сколько раз повторить «динь-дон»
-    function play(times) {
+    // Мелодии. type — форма волны, notes — [частота, сдвиг от начала, длительность], period — пауза между повторами.
+    const TONES = {
+      // официант: мягкий «динь-дон»
+      ding: { type: 'sine', gain: 0.6, period: 0.6, notes: [[880, 0, 0.45], [1320, 0.16, 0.45]] },
+      // кухня: резкое «бип-бип-бип», как кухонный таймер, — слышно сквозь шум
+      kitchen: { type: 'square', gain: 0.22, period: 0.7, notes: [[1046, 0, 0.09], [1046, 0.14, 0.09], [1046, 0.28, 0.09]] },
+    };
+    // times — сколько раз повторить, tone — ключ из TONES
+    function play(times, tone) {
       const a = ctx();
       if (!a || a.state !== 'running') { refresh(); return; }
+      const p = TONES[tone] || TONES.ding;
       const n = times || 1;
       for (let k = 0; k < n; k++) {
-        [[880, 0], [1320, 0.16]].forEach(([f, dt]) => {
-          const t = a.currentTime + k * 0.6 + dt;
+        p.notes.forEach(([f, dt, len]) => {
+          const t = a.currentTime + k * p.period + dt;
           const o = a.createOscillator(), g = a.createGain();
-          o.type = 'sine'; o.frequency.value = f;
+          o.type = p.type; o.frequency.value = f;
           g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(0.6, t + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
-          o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.5);
+          g.gain.exponentialRampToValueAtTime(p.gain, t + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+          o.connect(g).connect(a.destination); o.start(t); o.stop(t + len + 0.05);
         });
       }
       if (navigator.vibrate) { try { navigator.vibrate([150, 80, 150]); } catch (e) {} }

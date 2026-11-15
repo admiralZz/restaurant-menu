@@ -217,7 +217,7 @@
   async function reload() {
     const { data, error } = await sb.from('orders').select('*').eq('status', 'confirmed').order('created_at');
     if (error) { console.warn(error); setConn(false); return; }
-    if (loaded && data.some((o) => !orders.has(o.id))) A.sound.play(3);
+    if (loaded && data.some((o) => !orders.has(o.id))) A.sound.play(3, 'kitchen');
     orders = new Map(data.map((o) => [o.id, o]));
     loaded = true;
     render();
@@ -229,7 +229,7 @@
     if (o.status === 'confirmed') {
       const isNew = !orders.has(o.id);
       orders.set(o.id, o);
-      if (isNew) A.sound.play(3);
+      if (isNew) A.sound.play(3, 'kitchen');
     } else {
       orders.delete(o.id);
     }
