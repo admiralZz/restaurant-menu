@@ -106,10 +106,19 @@
   .tblgrp { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 12px; overflow: hidden; }
   .tblgrp .gh { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 16px; background: var(--chip); font-weight: 800; font-size: 18px; }
   .tblgrp .gh b { font-variant-numeric: tabular-nums; }
-  .tblgrp .sh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 16px; border-top: 2px solid var(--line); font-weight: 800; font-size: 15px; }
-  .tblgrp .sh b { font-variant-numeric: tabular-nums; }
-  .tblgrp .sh .also { color: var(--brand); font-weight: 700; }
-  .tblgrp .row { padding: 10px 16px; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: flex-start; }
+  /* каждая сессия гостя — отдельная плашка со своей цветной полосой и своей суммой */
+  .tblgrp { padding-bottom: 10px; }
+  .tblgrp .sess {
+    margin: 10px 10px 0; border-radius: 12px; overflow: hidden;
+    background: var(--bg); border: 1px solid var(--line); border-left: 6px solid var(--c);
+  }
+  .tblgrp .sh {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 12px;
+    background: color-mix(in srgb, var(--c) 14%, transparent); font-weight: 800; font-size: 15px;
+  }
+  .tblgrp .sh b { font-variant-numeric: tabular-nums; font-size: 17px; }
+  .tblgrp .sh .also { color: var(--c); font-weight: 800; }
+  .tblgrp .row { padding: 9px 12px; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: flex-start; }
   .tblgrp .row .meta { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3em; }
   .tblgrp .row .what { flex: 1; font-size: 14px; }
   .tblgrp .row .amt { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -230,6 +239,13 @@
   function markServed(id) { const s = served(); s.ids.push(id); A.store.set(servedKey, s); renderAll(); }
 
   // ---- рендер ----
+  // Цвет сессии гостя: один и тот же для всех её заказов, в том числе за другим столом (пересел)
+  const SESS_COLORS = ['#2f7de1', '#1a8f4a', '#d97706', '#9333ea', '#db2777', '#0891b2', '#65a30d', '#b45309'];
+  function sessColor(sid) {
+    let h = 0;
+    for (const ch of String(sid)) h = (h * 31 + ch.charCodeAt(0)) | 0;
+    return SESS_COLORS[Math.abs(h) % SESS_COLORS.length];
+  }
   const ago = (iso) => Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
   const isRepeat = (o) => [...orders.values()].some((p) => p.id !== o.id && p.session_id === o.session_id &&
     (p.status === 'confirmed' || p.status === 'ready'));
@@ -340,7 +356,7 @@
         const others = [...tablesOf.get(s.sid)].filter((x) => x !== t);
         const moved = others.length ? ` <span class="also">${esc(T('alsoAt'))} ${others.join(', ')}</span>` : '';
         const head = `<div class="sh"><span>${A.hhmm(s.os[0].created_at)}–${A.hhmm(last(s.os))}${moved}</span><b>${A.rp(sum(s.os))}</b></div>`;
-        return head + s.os.slice().reverse().map(orderRow).join('');
+        return `<div class="sess" style="--c:${sessColor(s.sid)}">${head}${s.os.slice().reverse().map(orderRow).join('')}</div>`;
       }).join('');
       return `<div class="tblgrp"><div class="gh"><span>${esc(T('table'))} ${t}</span></div>${body}</div>`;
     }).join('') : `<p class="empty">${esc(T('noToday'))}</p>`;
