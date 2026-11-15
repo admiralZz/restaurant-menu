@@ -7,6 +7,10 @@
   const DISH = {};
   MENU.forEach((c) => c.items.forEach((it) => { DISH[it.id] = Object.assign({ cat: c }, it); }));
 
+  // Ссылка «Перевести» для свободного текста гостя: открывает Google Translate, ключ не нужен
+  const translateUrl = (text, to) =>
+    'https://translate.google.com/?sl=auto&tl=' + encodeURIComponent(to) + '&op=translate&text=' + encodeURIComponent(text);
+
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // crypto.randomUUID есть только в secure context (https / localhost),
@@ -22,8 +26,32 @@
 
   // Цены в меню в тысячах рупий: 145 → «Rp 145.000»
   const rp = (k) => 'Rp ' + (k * 1000).toLocaleString('id-ID');
-  // Сумма заказа считается по меню; неизвестные блюда не считаются
-  const orderSum = (o) => (o.items || []).reduce((s, i) => s + (DISH[i.dish] ? DISH[i.dish].p * (i.qty || 0) : 0), 0);
+  // Сумма заказа считается по меню; неизвестные блюда и битые позиции не считаются
+  const orderSum = (o) => (Array.isArray(o.items) ? o.items : []).reduce((s, i) =>
+    s + (i && DISH[i.dish] && Number.isFinite(+i.qty) ? DISH[i.dish].p * i.qty : 0), 0);
+
+  // Страховка от мусора в заказе (гость может отправить в API любой JSON в обход интерфейса):
+  // одна битая позиция не должна ронять экран официанта или кухни. В БД то же проверяет valid_items.
+  const clip = (v, max) => (v == null ? '' : String(v)).slice(0, max);
+  function cleanOrder(o) {
+    if (!o || typeof o !== 'object') return null;
+    const items = (Array.isArray(o.items) ? o.items : [])
+      .filter((i) => i && typeof i === 'object' && !Array.isArray(i))
+      .slice(0, 30)
+      .map((i) => {
+        const q = Number(i.qty);
+        const x = { dish: clip(i.dish, 64), qty: Number.isFinite(q) ? q : 0 }; // qty 0 админка подсветит
+        if (i.note != null && i.note !== '') x.note = clip(i.note, 100);
+        return x;
+      });
+    return Object.assign({}, o, {
+      items,
+      note: o.note == null || o.note === '' ? null : clip(o.note, 300),
+      lang: typeof o.lang === 'string' ? o.lang.slice(0, 5) : null,
+      table_no: Number(o.table_no) || 0,
+    });
+  }
+  const cleanOrders = (rows) => (Array.isArray(rows) ? rows : []).map(cleanOrder).filter(Boolean);
 
   const hhmm = (iso) => {
     const d = new Date(iso);
@@ -147,5 +175,5 @@
     show(!!(data && data.session));
   }
 
-  window.APP = { C, DISH, esc, uuid, rp, orderSum, hhmm, startOfToday, store, client, devBadge, sound, keepAwake, staffAuth };
+  window.APP = { C, DISH, translateUrl, esc, uuid, rp, orderSum, cleanOrder, cleanOrders, hhmm, startOfToday, store, client, devBadge, sound, keepAwake, staffAuth };
 })();

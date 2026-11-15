@@ -94,6 +94,7 @@
   .items li.bad { background: var(--warn-bg); border-radius: 8px; padding: 5px 6px; }
   .items li.bad .q, .items li.bad .flag { color: var(--warn); }
   .flag { font-size: 13px; font-weight: 800; }
+  .trl { color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
   .onote { background: var(--chip); border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; font-weight: 700; overflow-wrap: anywhere; }
   .sumrow { display: flex; justify-content: space-between; font-weight: 800; font-size: 17px; }
   .sumrow b { font-variant-numeric: tabular-nums; }
@@ -281,6 +282,7 @@
     payAllQ:      { id: 'Semua pesanan tamu ini lunas?', en: 'Is everything paid for this guest?', ru: 'Гость оплатил всё?' },
     payAllTxt:    { id: 'Pesanan berikut akan ditandai lunas dan disembunyikan dari daftar.', en: 'These orders will be marked as paid and hidden from the list.', ru: 'Эти заказы отметятся оплаченными и скроются из списка.' },
     payAllOk:     { id: 'Lunas', en: 'Paid', ru: 'Оплачено' },
+    translate:    { id: 'Terjemahkan', en: 'Translate', ru: 'Перевести' },
     rejectTxt:    { id: 'Tamu akan melihat «Ditolak». Pesanan tidak akan sampai ke dapur.', en: 'The guest will see “Declined”. The order won’t go to the kitchen.', ru: 'Гость увидит «Отклонён», на кухню заказ не попадёт.' },
     showPaid:     { id: 'Tampilkan yang lunas', en: 'Show paid', ru: 'Показывать оплаченные' },
   };
@@ -345,6 +347,11 @@
   const tableOptions = (sel) => Array.from({ length: A.C.tableCount }, (_, i) =>
     `<option value="${i + 1}"${i + 1 === sel ? ' selected' : ''}>${i + 1}</option>`).join('');
 
+  // Свободный текст гостя на другом языке — ссылка в Google Translate на язык админки
+  const trLink = (text, o) => o.lang && o.lang !== lang
+    ? ` <a class="trl" href="${esc(A.translateUrl(text, lang))}" target="_blank" rel="noopener">${esc(T('translate'))} ↗</a>` : '';
+  const orderNote = (o) => o.note ? `<p class="onote">✎ ${esc(o.note)}${trLink(o.note, o)}</p>` : '';
+
   function itemsHtml(o, withPrice, big) {
     return `<ul class="items${big ? ' big' : ''}">` + (o.items || []).map((i) => {
       const d = A.DISH[i.dish];
@@ -356,7 +363,7 @@
       return `<li class="${flags.length ? 'bad' : ''}">
         <span class="q">${esc(i.qty)}×</span>
         <span class="nm">${esc(d ? d.n.id : i.dish)}${tr}
-          ${i.note ? `<span class="note">✎ ${esc(i.note)}</span>` : ''}
+          ${i.note ? `<span class="note">✎ ${esc(i.note)}${trLink(i.note, o)}</span>` : ''}
           ${flags.length ? `<span class="flag">⚠ ${esc(flags.join(', '))}</span>` : ''}</span>
         ${withPrice && d ? `<span class="pr">${A.rp(d.p * (i.qty || 0))}</span>` : ''}
       </li>`;
@@ -376,7 +383,7 @@
         ${o.lang ? `<span class="tag lang">${FLAG[o.lang] || ''} ${esc(String(o.lang).toUpperCase())}</span>` : ''}
       </div>
       ${itemsHtml(o, true)}
-      ${o.note ? `<p class="onote">✎ ${esc(o.note)}</p>` : ''}
+      ${orderNote(o)}
       <div class="sumrow"><span>${esc(T('total'))}</span><b>${A.rp(A.orderSum(o))}</b></div>
       <div class="act">
         <button class="no" data-reject="${o.id}"${dis}>${esc(T('reject'))}</button>
@@ -392,7 +399,7 @@
         <span class="meta">${A.hhmm(o.created_at)}</span>
       </div>
       ${itemsHtml(o, false)}
-      ${o.note ? `<p class="onote">✎ ${esc(o.note)}</p>` : ''}
+      ${orderNote(o)}
       <div class="act"><button class="yes" data-served="${o.id}">✓ ${esc(T('served'))}</button></div>
     </div>`;
   }
@@ -543,7 +550,7 @@
           ${o.lang ? `<span class="tag lang">${FLAG[o.lang] || ''} ${esc(String(o.lang).toUpperCase())}</span>` : ''}
         </div>
         ${itemsHtml(o, true, true)}
-        ${o.note ? `<p class="onote">✎ ${esc(o.note)}</p>` : ''}
+        ${orderNote(o)}
         <div class="sumrow"><span>${esc(T('total'))}</span><b>${A.rp(A.orderSum(o))}</b></div>
         ${moveBox}
       </div>
@@ -608,7 +615,7 @@
     } catch (err) { res = { error: err }; }
     ids.forEach((id) => busy.delete(id));
     if (res.error) alert(T('error') + ' ' + (res.error.message || res.error));
-    else (res.data || []).forEach((row) => orders.set(row.id, row));
+    else A.cleanOrders(res.data).forEach((row) => orders.set(row.id, row));
     if (!res.error && (res.data || []).length < ids.length) reload(); // кто-то успел поменять заказ
     renderAll();
   }
@@ -625,7 +632,7 @@
     busy.delete(id);
     const ok = !res.error && res.data && res.data.length > 0;
     if (res.error) alert(T('error') + ' ' + (res.error.message || res.error));
-    else if (ok) orders.set(id, res.data[0]);
+    else if (ok) orders.set(id, A.cleanOrder(res.data[0]));
     renderAll();
     return ok;
   }
@@ -662,7 +669,7 @@
     } else if (s) markServed(s.dataset.served);
     else {
       const op = e.target.closest('[data-open]');
-      if (op && !e.target.closest('select, label, button')) openOrder(op.dataset.open);
+      if (op && !e.target.closest('select, label, button, a')) openOrder(op.dataset.open);
     }
   });
 
@@ -680,7 +687,7 @@
     busy.delete(id);
     if (res.error) alert(T('error') + ' ' + (res.error.message || res.error));
     else if (!res.data || !res.data.length) { alert(T('taken')); reload(); }
-    else { orders.set(id, res.data[0]); delete tableEdits[id]; }
+    else { orders.set(id, A.cleanOrder(res.data[0])); delete tableEdits[id]; }
     renderAll();
   }
 
@@ -691,15 +698,16 @@
     const { data, error } = await sb.from('orders').select('*')
       .gte('created_at', A.startOfToday().toISOString()).order('created_at');
     if (error) { console.warn(error); setConn(false); return; }
-    if (loaded && data.some((o) => o.status === 'new' && !orders.has(o.id))) A.sound.play(2);
-    orders = new Map(data.map((o) => [o.id, o]));
+    const rows = A.cleanOrders(data); // всё, что пришло из БД, — через очистку
+    if (loaded && rows.some((o) => o.status === 'new' && !orders.has(o.id))) A.sound.play(2);
+    orders = new Map(rows.map((o) => [o.id, o]));
     Object.keys(tableEdits).forEach((id) => { const o = orders.get(id); if (!o || o.status !== 'new') delete tableEdits[id]; });
     loaded = true;
     renderAll();
   }
 
   function onChange(p) {
-    const o = p.new;
+    const o = A.cleanOrder(p.new);
     if (!o || !o.id || new Date(o.created_at) < A.startOfToday()) return;
     const prev = orders.get(o.id);
     orders.set(o.id, o);

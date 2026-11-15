@@ -755,11 +755,12 @@
       try {
         const { data, error } = await sb.rpc('my_orders', { p_session: s.id }).abortSignal(timeoutSignal(10000));
         if (!error && Array.isArray(data)) {
+          const rows = A.cleanOrders(data); // всё, что пришло из БД, — через очистку
           const wasReady = new Set(orders.filter((o) => o.status === 'ready').map((o) => o.id));
-          if (orders.length && data.some((o) => o.status === 'ready' && !wasReady.has(o.id)) && navigator.vibrate) {
+          if (orders.length && rows.some((o) => o.status === 'ready' && !wasReady.has(o.id)) && navigator.vibrate) {
             try { navigator.vibrate([200, 100, 200]); } catch (e) {}
           }
-          orders = data;
+          orders = rows;
           renderDock();
           if ($('#ordersDlg').open) renderOrders();
         }
@@ -778,7 +779,7 @@
     if (orders.some((o) => o.status === 'new')) h += `<p class="hint">${esc(UI.waiterHint[lang])}</p>`;
     orders.slice().reverse().forEach((o) => {
       const items = (o.items || []).map((i) =>
-        `<li>${i.qty} × ${esc(dname(i.dish))}${i.note ? ` <i>— ${esc(i.note)}</i>` : ''}</li>`).join('');
+        `<li>${esc(i.qty)} × ${esc(dname(i.dish))}${i.note ? ` <i>— ${esc(i.note)}</i>` : ''}</li>`).join('');
       h += `<div class="ord ${o.status}">
         <div class="row"><span class="time">${A.hhmm(o.created_at)}</span><span class="st"><span class="dot ${o.status}"></span>${esc(UI['st_' + o.status][lang])}${o.paid ? `<span class="paidtag">${esc(UI.paid[lang])}</span>` : ''}</span></div>
         <ul>${items}</ul>

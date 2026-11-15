@@ -62,14 +62,34 @@ Nov 15, 2026 · @Albert
 -- проект создан с выключенным «Automatically expose new tables»:
 -- права выдаём явно, только нужные
 
+-- структура items: массив 1..30 объектов, dish — строка до 64, qty — целое 1..99,
+-- note (если есть) — строка до 100. Защищает админку и кухню от мусора в заказе.
+create function valid_items(j jsonb) returns boolean
+language sql immutable set search_path = '' as $$
+  select jsonb_typeof(j) = 'array'
+     and jsonb_array_length(j) between 1 and 30
+     and not exists (
+       select 1 from jsonb_array_elements(j) e
+       where jsonb_typeof(e) <> 'object'
+          or coalesce(jsonb_typeof(e->'dish'), '') <> 'string'
+          or char_length(e->>'dish') > 64
+          or coalesce(jsonb_typeof(e->'qty'), '') <> 'number'
+          or (e->>'qty')::numeric not between 1 and 99
+          or (e->>'qty')::numeric % 1 <> 0
+          or (e ? 'note' and (coalesce(jsonb_typeof(e->'note'), '') <> 'string'
+                              or char_length(e->>'note') > 100))
+     )
+$$;
+grant execute on function valid_items(jsonb) to anon, authenticated;  -- вызывается в check при вставке
+
 create table orders (
   id         uuid primary key,          -- генерит фронт, защита от дублей
   session_id uuid not null,             -- сессия гостя из localStorage
   table_no   smallint not null check (table_no between 1 and 30),
-  items      jsonb not null check (jsonb_array_length(items) between 1 and 30),
+  items      jsonb not null check (valid_items(items)),
              -- [{"dish":"nasi_goreng","qty":2,"note":"без острого"}]
   note       text check (char_length(note) <= 300),
-  lang       text,
+  lang       text check (lang in ('id','en','ru','zh','ja')),
   status     text not null default 'new'
              check (status in ('new','confirmed','ready','rejected')),
   paid       boolean not null default false,  -- оплата: отдельно от статуса, можно снять
@@ -80,7 +100,8 @@ create table orders (
 alter table orders enable row level security;
 
 -- права на таблицу
-grant insert on orders to anon;                      -- гость: только создать
+-- гость: только создать и только эти колонки; status, paid, created_at — всегда по умолчанию
+grant insert (id, session_id, table_no, items, note, lang) on orders to anon;
 grant select on orders to authenticated;             -- персонал: читать
 grant update (status, table_no, paid) on orders to authenticated;  -- персонал: статус, стол, оплата
 
@@ -156,7 +177,9 @@ window.APP_CONFIG = {
 | Заказ из дома или на чужой стол | Официант видит, что стол пустой, и жмёт «Отклонить» |
 | Двойное нажатие, повтор при плохой сети | UUID от фронта + primary key; ошибка 23505 считается успехом |
 | Подмена цены | Цен в заказе нет, сумма считается по меню |
-| Мусор в заказе (999 штук, несуществующее блюдо, длинный текст) | check-ограничения в таблице; неизвестный `dish` или большое `qty` админка подсвечивает |
+| Мусор в заказе (999 штук, несуществующее блюдо, длинный текст, `null` вместо позиции) | check-ограничения в таблице, `valid_items` проверяет структуру `items`; фронт дополнительно отбрасывает битые позиции при выводе, чтобы экран не падал; неизвестный `dish` или большое `qty` админка подсвечивает |
+| Подделка времени или статуса заказа | anon может вставить только `id, session_id, table_no, items, note, lang`; `created_at`, `status` и `paid` всегда по умолчанию |
+| XSS через примечания | Весь текст гостя выводится через экранирование `esc()`, ссылка «Перевести» собирается через `encodeURIComponent` |
 | Чтение чужих заказов | RLS: anon не читает таблицу; `my_orders` отдаёт заказы только по UUID сессии |
 | Гость меняет статус | У anon нет update; персонал может менять только `status, table_no и paid` |
 | Утечка ключа | Во фронте только `anon`; ключ `service_role` никогда не кладём в код |
