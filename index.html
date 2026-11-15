@@ -206,15 +206,6 @@
 
   /* ---------- Ordering ---------- */
   [hidden] { display: none !important; }
-  /* Table pill in the header: native <select> on top, like the language pill */
-  .tbl {
-    position: relative; display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
-    background: var(--gold); color: var(--gold-ink); border-radius: 999px;
-    padding: 4px 10px; font-weight: 800; font-size: 13px; line-height: 1.2; white-space: nowrap;
-  }
-  .tbl svg { width: 11px; height: 11px; flex: none; }
-  .tbl select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; border: 0; appearance: none; }
-  .tbl:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
 
   .buy { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
   .add {
@@ -307,11 +298,6 @@
     <div class="brand">
       <h1>Kedai Putri</h1>
       <p data-t="tagline"></p>
-      <label class="tbl" id="tblPill" hidden>
-        <span id="tblText"></span>
-        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <select id="tblSel" aria-label="Meja / Table"></select>
-      </label>
     </div>
     <label class="lang">
       <span class="flag" id="langFlag"></span><span id="langCode"></span>
@@ -390,7 +376,6 @@
     order:     { id: 'Pesan', en: 'Order', ru: 'Заказать', zh: '下单', ja: '注文する' },
     sending:   { id: 'Mengirim…', en: 'Sending…', ru: 'Отправляем…', zh: '发送中…', ja: '送信中…' },
     table:     { id: 'Meja', en: 'Table', ru: 'Стол', zh: '桌号', ja: 'テーブル' },
-    change:    { id: 'ganti', en: 'change', ru: 'сменить', zh: '更换', ja: '変更' },
     chooseTable: { id: 'Pilih nomor meja', en: 'Choose your table number', ru: 'Выберите номер стола', zh: '请选择桌号', ja: 'テーブル番号を選んでください' },
     dishNote:  { id: 'Catatan, mis. tidak pedas', en: 'Note, e.g. not spicy', ru: 'Примечание, например «без острого»', zh: '备注，如：不要辣', ja: 'メモ（例：辛さ控えめ）' },
     orderNote: { id: 'Catatan untuk seluruh pesanan', en: 'Note for the whole order', ru: 'Примечание ко всему заказу', zh: '整单备注', ja: '注文全体へのメモ' },
@@ -644,14 +629,7 @@
     if ($('#cartDlg').open) renderCart();
   }
 
-  // ---- шапка: «Стол 5 · сменить» ----
-  function renderTable() {
-    $('#tblPill').hidden = !table;
-    if (table) {
-      $('#tblText').textContent = `${UI.table[lang]} ${table} · ${UI.change[lang]}`;
-      $('#tblSel').value = String(table);
-    }
-  }
+  // Стол выбирается в корзине (или приходит из QR ?t=5) и виден гостю в каждом заказе
   const tableOptions = (withEmpty) =>
     (withEmpty ? '<option value="">—</option>' : '') +
     Array.from({ length: C.tableCount }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
@@ -707,8 +685,7 @@
   });
   document.addEventListener('change', (e) => {
     const t = e.target;
-    if (t.id === 'cartTbl' && t.value) { setTable(+t.value); renderTable(); renderCart(); }
-    if (t.id === 'tblSel' && t.value) { setTable(+t.value); renderTable(); if ($('#cartDlg').open) renderCart(); }
+    if (t.id === 'cartTbl' && t.value) { setTable(+t.value); renderCart(); }
   });
 
   // ---- отправка ----
@@ -820,7 +797,6 @@
   }
 
   function renderOrdering() {
-    renderTable();
     renderDock();
     if ($('#cartDlg').open) renderCart();
     if ($('#ordersDlg').open) renderOrders();
@@ -828,7 +804,6 @@
 
   if (ordering) {
     loadState();
-    $('#tblSel').innerHTML = tableOptions(false);
 
     document.addEventListener('click', (e) => {
       const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
