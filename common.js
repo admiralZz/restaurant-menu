@@ -65,12 +65,12 @@
     del(k) { try { localStorage.removeItem(k); } catch (e) {} },
   };
 
-  // Supabase-клиент. null — если заказы выключены или библиотека не загрузилась.
+  // Supabase-клиент. null — если библиотека не загрузилась (тогда меню работает без заказов).
   // storageKey: у админки и кухни свои ключи, чтобы входы не мешали друг другу на одном устройстве.
   // Для гостя (storageKey = null) сессия не хранится, чтобы страница меню всегда ходила как anon,
   // даже если в этом же браузере кто-то вошёл в админку.
   function client(storageKey) {
-    if (!C.ordersEnabled || !window.supabase || !supabase.createClient) return null;
+    if (!window.supabase || !supabase.createClient) return null;
     const auth = storageKey
       ? { storageKey, persistSession: true, autoRefreshToken: true }
       : { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false };

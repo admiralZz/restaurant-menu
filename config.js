@@ -3,7 +3,7 @@
 (function () {
   const ENV = {
     dev:  { url: 'https://bkfidwrckzgbjrtyhzrt.supabase.co', key: 'sb_publishable_gCkuUY5sMxKD6yyNzdUwFg_jC6cxaRD' },
-    prod: { url: 'https://PROD_REF.supabase.co',             key: 'sb_publishable_PROD' },
+    prod: { url: 'https://vilqllcgqfyevkxujpwi.supabase.co', key: 'sb_publishable_iLcVTuDzp4OL8rNluIEkIw_zVt2b5ml' },
   };
 
   const host = location.hostname;
@@ -13,8 +13,6 @@
   window.APP_CONFIG = {
     ...env,
     env: isDev ? 'dev' : 'prod',
-    // Пока prod-проект не создан, заказы на проде выключены, меню работает как раньше
-    ordersEnabled: !env.url.includes('PROD_REF') && !env.key.endsWith('_PROD'),
     tableCount: 30,          // должно совпадать с check (table_no between 1 and 30)
     sessionTtlHours: 6,
   };
