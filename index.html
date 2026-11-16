@@ -288,6 +288,17 @@
   .ord.rejected { opacity: .6; }
   .ord.rejected .foot-row b { text-decoration: line-through; }
   .ord.ready { border-color: #1fa855; box-shadow: 0 0 0 1px #1fa855 inset; }
+
+  /* ---------- Подтверждение действия (вместо confirm()), как в админке ---------- */
+  dialog.ask { border-radius: 18px; box-shadow: 0 12px 40px rgba(0, 0, 0, .35); }
+  dialog.ask::backdrop { background: rgba(10, 5, 4, .6); }
+  .ask .in { padding: 20px 18px 6px; }
+  .ask h3 { margin: 0 0 6px; font-size: 21px; font-weight: 800; line-height: 1.25; }
+  .ask .txt { margin: 0; color: var(--muted); font-size: 15px; }
+  .ask .act { display: flex; gap: 10px; padding: 14px 18px 18px; }
+  .ask .act button { flex: 1; border: 0; border-radius: 12px; padding: 14px; font-weight: 800; font-size: 16px; cursor: pointer; }
+  .ask .act .alt { background: var(--chip); color: var(--ink); }
+  .ask .act .yes { background: var(--brand); color: var(--brand-ink); flex: 2; }
 </style>
 </head>
 <body>
@@ -355,6 +366,8 @@
   <div class="foot"><button class="big" id="moreBtn" data-t="addMore"></button><button class="linkbtn" id="resetBtn" data-t="startOver"></button></div>
 </dialog>
 
+<dialog class="ask" id="askDlg"></dialog>
+
 <script src="menu.js"></script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -395,7 +408,9 @@
     confirmedSum: { id: 'Total yang dikonfirmasi', en: 'Confirmed total', ru: 'Сумма подтверждённых', zh: '已确认金额', ja: '確定済みの合計' },
     addMore:   { id: 'Pesan lagi', en: 'Order more', ru: 'Дозаказать', zh: '继续点餐', ja: '追加で注文する' },
     startOver: { id: 'Mulai dari awal', en: 'Start over', ru: 'Начать заново', zh: '重新开始', ja: '最初からやり直す' },
-    startOverQ:{ id: 'Mulai sesi baru? Daftar pesanan di ponsel ini akan dihapus (pesanan yang sudah dikirim tetap berlaku).', en: 'Start a new session? The order list on this phone will be cleared (orders already sent still stand).', ru: 'Начать заново? Список заказов на этом телефоне очистится (уже отправленные заказы остаются в силе).', zh: '要重新开始吗？本手机上的订单列表将被清空（已提交的订单仍然有效）。', ja: '最初からやり直しますか？このスマートフォンの注文一覧は消去されます（送信済みの注文は有効です）。' },
+    startOverQ:  { id: 'Mulai dari awal?', en: 'Start over?', ru: 'Начать заново?', zh: '要重新开始吗？', ja: '最初からやり直しますか？' },
+    startOverTxt:{ id: 'Daftar pesanan di ponsel ini akan dihapus. Pesanan yang sudah dikirim tetap berlaku.', en: 'The order list on this phone will be cleared. Orders already sent still stand.', ru: 'Список заказов на этом телефоне очистится. Уже отправленные заказы остаются в силе.', zh: '本手机上的订单列表将被清空。已提交的订单仍然有效。', ja: 'このスマートフォンの注文一覧は消去されます。送信済みの注文は有効です。' },
+    cancel:    { id: 'Batal', en: 'Cancel', ru: 'Отмена', zh: '取消', ja: 'キャンセル' },
   };
   // Порядок = порядок в выпадающем списке. Новый язык: добавить сюда + поле в menu.js и UI.
   const LANG_INFO = {
@@ -823,8 +838,31 @@
     $('#myBtn').addEventListener('click', openOrders);
     $('#sendBtn').addEventListener('click', send);
     $('#moreBtn').addEventListener('click', () => { $('#ordersDlg').close(); });
-    $('#resetBtn').addEventListener('click', () => {
-      if (!confirm(UI.startOverQ[lang])) return;
+    // подтверждение действия: своя модалка вместо системного confirm(), как в админке
+    const askDlg = $('#askDlg');
+    let askResolve = null;
+    const ask = ({ title, text, ok }) => {
+      if (askDlg.open) return Promise.resolve(false);
+      askDlg.innerHTML = `<div class="in"><h3>${A.esc(title)}</h3><p class="txt">${A.esc(text)}</p></div>
+        <div class="act"><button class="alt" data-ask="">${A.esc(UI.cancel[lang])}</button>
+        <button class="yes" data-ask="1">${A.esc(ok)}</button></div>`;
+      askDlg.returnValue = '';
+      askDlg.showModal();
+      return new Promise((resolve) => { askResolve = resolve; });
+    };
+    askDlg.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ask]');
+      if (b) askDlg.close(b.dataset.ask);
+      else if (e.target === askDlg) askDlg.close(''); // тап мимо — отмена
+    });
+    askDlg.addEventListener('close', () => {
+      const r = askResolve; askResolve = null;
+      if (r) r(askDlg.returnValue === '1'); // Esc тоже сюда, с пустым значением
+    });
+
+    $('#resetBtn').addEventListener('click', async () => {
+      const yes = await ask({ title: UI.startOverQ[lang], text: UI.startOverTxt[lang], ok: UI.startOver[lang] });
+      if (!yes) return;
       A.store.del('kp-session');
       cart = newCart(); saveCart();
       orders = [];
