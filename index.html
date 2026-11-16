@@ -383,6 +383,8 @@
     emptyCart: { id: 'Keranjang masih kosong', en: 'Your cart is empty', ru: 'Корзина пуста', zh: '购物车是空的', ja: 'カートは空です' },
     waiterHint:{ id: 'Pelayan akan datang ke meja Anda untuk mengonfirmasi pesanan', en: 'A waiter will come to your table to confirm the order', ru: 'Официант подойдёт к столу и подтвердит заказ', zh: '服务员会到您桌前确认订单', ja: 'スタッフがテーブルに伺い、注文を確認します' },
     sendError: { id: 'Gagal mengirim. Periksa internet dan coba lagi.', en: 'Couldn’t send. Check your connection and try again.', ru: 'Не удалось отправить. Проверьте интернет и попробуйте ещё раз.', zh: '发送失败，请检查网络后重试。', ja: '送信できませんでした。通信状況を確認して、もう一度お試しください。' },
+    tooManyMine: { id: 'Anda sudah mengirim beberapa pesanan yang belum dikonfirmasi. Minta pelayan untuk mengonfirmasinya, lalu Anda bisa memesan lagi.', en: 'You have several orders waiting for confirmation. Please ask the waiter to confirm them, then you can order more.', ru: 'У вас несколько заказов ждут подтверждения. Попросите официанта подтвердить их, потом можно дозаказать.', zh: '您有多个订单正在等待确认。请先请服务员确认，之后可以继续点餐。', ja: '確認待ちの注文が複数あります。スタッフに確認を依頼してから、追加で注文してください。' },
+    tooManyAll:  { id: 'Sedang banyak pesanan. Silakan panggil pelayan.', en: 'We’re getting a lot of orders right now. Please call a waiter.', ru: 'Сейчас много заказов, позовите официанта.', zh: '当前订单较多，请呼叫服务员。', ja: 'ただいま注文が混み合っています。スタッフをお呼びください。' },
     myOrder:   { id: 'Pesanan saya', en: 'My order', ru: 'Мой заказ', zh: '我的订单', ja: '注文状況' },
     noOrders:  { id: 'Belum ada pesanan', en: 'No orders yet', ru: 'Заказов пока нет', zh: '暂无订单', ja: 'まだ注文はありません' },
     st_new:       { id: 'Menunggu pelayan', en: 'Waiting for the waiter', ru: 'Ждёт официанта', zh: '等待服务员确认', ja: 'スタッフ確認待ち' },
@@ -717,14 +719,17 @@
       note: (cart.note || '').trim().slice(0, 300) || null,
       lang,
     };
-    let ok = false;
+    let ok = false, limit = null;
     try {
       // без .select(): читать таблицу anon не может, и так и должно быть
       const { error } = await sb.from('orders').insert(row).abortSignal(timeoutSignal(15000));
       ok = !error || error.code === '23505'; // 23505 — такой id уже есть: прошлая попытка дошла
+      // P0001 — антиспам-триггер (docs/antispam_and_cleanup.md): у гостя уже 3 неподтверждённых
+      // заказа, или во всём ресторане слишком много новых. Различаем по тексту ошибки.
+      if (error && error.code === 'P0001') limit = /for this guest/.test(error.message || '') ? 'mine' : 'all';
       if (error && !ok) console.warn('order insert:', error);
     } catch (e) { console.warn('order insert:', e); }
-    if (!ok) {
+    if (!ok && !limit) {
       // ответ мог потеряться по дороге — проверяем, не дошёл ли заказ
       try {
         const { data } = await sb.rpc('my_orders', { p_session: s.id }).abortSignal(timeoutSignal(10000));
@@ -733,8 +738,11 @@
     }
     sending = false;
     if (!ok) {
+      // корзину не очищаем: после подтверждения официантом гость отправит её как есть
       btn.disabled = false; btn.textContent = UI.order[lang];
-      err.textContent = UI.sendError[lang]; err.hidden = false;
+      err.textContent = (limit === 'mine' ? UI.tooManyMine : limit === 'all' ? UI.tooManyAll : UI.sendError)[lang];
+      err.hidden = false;
+      if (limit === 'mine') poll(); // обновить «Мой заказ», чтобы гость видел, что ждёт подтверждения
       return;
     }
     touchSession(); setTable(table);

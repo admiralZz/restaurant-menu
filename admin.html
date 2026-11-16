@@ -69,6 +69,9 @@
   main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
   h2 { font-size: 19px; font-weight: 800; margin: 24px 0 10px; display: flex; align-items: center; gap: 8px; }
   h2 .count { background: var(--brand); color: var(--brand-ink); border-radius: 999px; font-size: 14px; padding: 2px 9px; }
+  /* «Отклонить все новые» — для спама; неброская, чтобы не нажать случайно */
+  h2 .rejall { margin-left: auto; border: 1.5px solid var(--line); background: transparent; color: var(--warn); border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+  h2 .rejall:disabled { opacity: .5; }
   .empty { color: var(--muted); margin: 0; padding: 14px; text-align: center; background: var(--surface); border-radius: 14px; }
 
   .card { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 12px; border: 2px solid transparent; }
@@ -217,7 +220,8 @@
 </form>
 
 <main id="app" class="wrap" hidden>
-  <h2><span data-t="newOrders"></span><span class="count" id="newCount" hidden></span></h2>
+  <h2><span data-t="newOrders"></span><span class="count" id="newCount" hidden></span>
+    <button class="rejall" id="rejectAll" data-t="rejectAll" hidden></button></h2>
   <div id="newList"></div>
 
   <section id="readySec" hidden>
@@ -283,6 +287,9 @@
     payAllTxt:    { id: 'Pesanan berikut akan ditandai lunas dan disembunyikan dari daftar.', en: 'These orders will be marked as paid and hidden from the list.', ru: 'Эти заказы отметятся оплаченными и скроются из списка.' },
     payAllOk:     { id: 'Lunas', en: 'Paid', ru: 'Оплачено' },
     translate:    { id: 'Terjemahkan', en: 'Translate', ru: 'Перевести' },
+    rejectAll:    { id: 'Tolak semua', en: 'Reject all', ru: 'Отклонить все' },
+    rejectAllQ:   { id: 'Tolak semua pesanan baru ({n})?', en: 'Reject all new orders ({n})?', ru: 'Отклонить все новые заказы ({n})?' },
+    rejectAllTxt: { id: 'Untuk spam. Semua tamu ini akan melihat «Ditolak», pesanan tidak sampai ke dapur.', en: 'For spam. All these guests will see “Declined”, nothing goes to the kitchen.', ru: 'Для спама. Все эти гости увидят «Отклонён», на кухню ничего не попадёт.' },
     rejectTxt:    { id: 'Tamu akan melihat «Ditolak». Pesanan tidak akan sampai ke dapur.', en: 'The guest will see “Declined”. The order won’t go to the kitchen.', ru: 'Гость увидит «Отклонён», на кухню заказ не попадёт.' },
     showPaid:     { id: 'Tampilkan yang lunas', en: 'Show paid', ru: 'Показывать оплаченные' },
   };
@@ -413,6 +420,9 @@
     $('#newList').innerHTML = fresh.length ? fresh.map(newCard).join('') : `<p class="empty">${esc(T('noNew'))}</p>`;
     $('#newCount').hidden = !fresh.length;
     $('#newCount').textContent = fresh.length;
+    // «Отклонить все» — только когда новых больше одного (для одного есть кнопка в карточке)
+    $('#rejectAll').hidden = fresh.length < 2;
+    $('#rejectAll').disabled = fresh.some((o) => busy.has(o.id));
     document.title = (fresh.length ? `(${fresh.length}) ` : '') + 'Kedai Putri · ' + T('title');
 
     const s = served();
@@ -690,6 +700,29 @@
     else { orders.set(id, A.cleanOrder(res.data[0])); delete tableEdits[id]; }
     renderAll();
   }
+
+  // «Отклонить все новые» (антиспам). Отклоняем ровно те заказы, что были на экране в момент нажатия:
+  // заказ, пришедший, пока открыто подтверждение, не трогаем — официант его ещё не видел.
+  $('#rejectAll').addEventListener('click', () => {
+    const ids = [...orders.values()].filter((o) => o.status === 'new').map((o) => o.id);
+    if (ids.length < 2) return;
+    ask({
+      title: T('rejectAllQ').replace('{n}', ids.length),
+      body: `<p class="txt">${esc(T('rejectAllTxt'))}</p>`,
+      ok: `${T('rejectAll')} (${ids.length})`, okClass: 'danger',
+    }).then(async (yes) => {
+      if (!yes) return;
+      ids.forEach((id) => busy.add(id)); renderAll();
+      let res;
+      try { res = await sb.from('orders').update({ status: 'rejected' }).in('id', ids).eq('status', 'new').select(); }
+      catch (err) { res = { error: err }; }
+      ids.forEach((id) => busy.delete(id));
+      if (res.error) alert(T('error') + ' ' + (res.error.message || res.error));
+      else A.cleanOrders(res.data).forEach((row) => { orders.set(row.id, row); delete tableEdits[row.id]; });
+      if (modalId && ids.includes(modalId) && dlg.open) dlg.close();
+      renderAll();
+    });
+  });
 
   // ---- данные: загрузка + realtime ----
   function setConn(on) { $('#conn').classList.toggle('on', on); }
